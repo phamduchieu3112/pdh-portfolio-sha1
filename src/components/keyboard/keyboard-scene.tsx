@@ -188,7 +188,7 @@ export default function KeyboardScene({ maxDpr }: { maxDpr: number }) {
         onEvent={onEvent}
       />
       {section === "skills" && ready && (
-        <div className="pointer-events-none fixed inset-x-4 bottom-8 z-20 text-center text-foreground">
+        <>
           <p className="sr-only">{available ? `${total.toLocaleString("en-US")} keyboard presses by all visitors` : "Shared keyboard count unavailable"}</p>
           <div aria-live="polite" className="sr-only">
             <p className="text-xl font-semibold">{selected?.label ?? "Explore my skills"}</p>
@@ -196,15 +196,7 @@ export default function KeyboardScene({ maxDpr }: { maxDpr: number }) {
               {selected?.shortDescription ?? "Hover, tap, or press a key"}
             </p>
           </div>
-          <a
-            href="https://www.npmjs.com/package/@chibi3d/runtime"
-            target="_blank"
-            rel="noreferrer"
-            className="pointer-events-auto text-xs text-muted-foreground underline underline-offset-4"
-          >
-            Rendered with Chibi
-          </a>
-        </div>
+        </>
       )}
     </>
   );
