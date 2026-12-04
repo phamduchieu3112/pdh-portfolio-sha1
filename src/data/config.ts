@@ -25,7 +25,7 @@ const config = {
   ],
   author: "Pham Duc Hieu",
   tagline: "AI / Software Engineer",
-  email: "phamduchieu.robotics@gmail.com",
+  email: "phamduchieu3112@gmail.com",
   site: "https://www.phamduchieu.site",
   githubUsername: "phamduchieu3112",
   githubRepo: "pdh-portfolio",
