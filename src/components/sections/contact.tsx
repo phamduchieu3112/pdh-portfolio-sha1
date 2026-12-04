@@ -29,7 +29,7 @@ const ContactSection = () => {
               <a
                 target="_blank"
                 href={`mailto:${config.email}`}
-                className="text-gray-200 cursor-can-hover rounded-lg"
+                className="cursor-can-hover rounded-lg text-foreground underline underline-offset-2"
               >
                 {config.email.replace(/@/g, "(at)")}
               </a>{" "}

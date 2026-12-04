@@ -19,9 +19,9 @@ function isRateLimited(ip: string): boolean {
 }
 
 const Email = z.object({
-  fullName: z.string().min(2, "Full name is invalid!"),
-  email: z.string().email({ message: "Email is invalid!" }),
-  message: z.string().min(10, "Message is too short!"),
+  fullName: z.string().trim().min(2, "Full name must be at least 2 characters."),
+  email: z.string().trim().email("Please enter a valid email address."),
+  message: z.string().trim().min(10, "Message must be at least 10 characters."),
 });
 export async function POST(req: Request) {
   try {
@@ -30,14 +30,17 @@ export async function POST(req: Request) {
       return Response.json({ error: "Too many requests. Please try again later." }, { status: 429 });
     }
 
-    const body = await req.json();
+    const body = await req.json().catch(() => null);
     const {
       success: zodSuccess,
       data: zodData,
       error: zodError,
     } = Email.safeParse(body);
-    if (!zodSuccess)
-      return Response.json({ error: zodError?.message }, { status: 400 });
+    if (!zodSuccess) {
+      const issue = zodError.issues[0];
+      const message = issue?.path.length ? issue.message : "Invalid contact form data.";
+      return Response.json({ error: message }, { status: 400 });
+    }
 
     const apiKey = process.env.RESEND_API_KEY;
     if (!apiKey) {
@@ -58,11 +61,13 @@ export async function POST(req: Request) {
     });
 
     if (resendError) {
-      return Response.json({ error: "Failed to send email" }, { status: 500 });
+      console.error("Resend contact delivery failed", { name: resendError.name });
+      return Response.json({ error: "Unable to send your message. Please try again shortly." }, { status: 502 });
     }
 
     return Response.json(resendData);
-  } catch (error) {
-    return Response.json({ error }, { status: 500 });
+  } catch {
+    console.error("Contact request failed unexpectedly");
+    return Response.json({ error: "Unable to process your message. Please try again." }, { status: 500 });
   }
 }

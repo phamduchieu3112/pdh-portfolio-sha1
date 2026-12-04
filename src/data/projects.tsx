@@ -76,6 +76,7 @@ export type Project = {
   category: string;
   title: string;
   src: string;
+  logo: string;
   screenshots: string[];
   skills: { frontend: Skill[]; backend: Skill[] };
   description: string;
@@ -89,6 +90,7 @@ const projects: Project[] = [
     title: "PDH Cut",
     category: "Cross-Platform Video Editor",
     src: "/assets/backgrounds/pdh-cut.jpg",
+    logo: "/assets/project-logos/pdh-cut.svg",
     live: "https://github.com/phamduchieu3112/pdh-cut/releases",
     github: "https://github.com/phamduchieu3112/pdh-cut",
     description: "Free, open-source, offline-first cross-platform video editor for Windows, macOS, and Linux featuring on-device AI auto-captions, voice isolation, text-to-speech, background removal, multi-track keyframe editing, 4K export, and a built-in MCP server & JSON-RPC API for AI agents.",
@@ -103,6 +105,7 @@ const projects: Project[] = [
     title: "MatchMate",
     category: "Sports Club Web App",
     src: "/assets/backgrounds/matchmate.jpg",
+    logo: "/assets/project-logos/matchmate.png",
     live: "https://match-mate.phamduchieu.site",
     github: "https://github.com/phamduchieu3112/MatchMate",
     description: "Mobile-first web application for Badminton & Pickleball clubs featuring zero-friction 6-character match joining, automated SePay VietQR deposit reconciliation, live on-court scoring, bilingual VI/EN UI, and instant post-match split billing.",
@@ -117,6 +120,7 @@ const projects: Project[] = [
     title: "Hz (Hiếu's Zalo)",
     category: "Native Rust Desktop & TUI Client",
     src: "/assets/backgrounds/hz.jpg",
+    logo: "/assets/project-logos/hz.png",
     live: "https://github.com/phamduchieu3112/hz",
     github: "https://github.com/phamduchieu3112/hz",
     description: "Lightweight native Rust desktop GUI (egui) and terminal (ratatui) client for Zalo with local per-account SQLite offline history and full-text search, zero Electron overhead, local REST API, MCP JSON-RPC 2.0 automation, auto-reply, scheduler, Rhai scripting, and Telegram bridge.",
@@ -131,6 +135,7 @@ const projects: Project[] = [
     title: "PDHConvert",
     category: "Windows Desktop Utility",
     src: "/assets/backgrounds/pdhconvert.jpg",
+    logo: "/assets/project-logos/pdhconvert.png",
     live: "",
     github: "",
     description: "Local-first Windows 10/11 file conversion suite with a Fluent Design GUI (PySide6) and CLI. Converts Office documents, PDFs, images (PNG/JPG/WebP/HEIC), spreadsheets (XLSX/CSV/JSON), Markdown, HTML, and Jupyter Notebooks, with a full PDF toolkit and Vietnamese OCR.",
@@ -145,6 +150,7 @@ const projects: Project[] = [
     title: "Happy Land Gia Lai",
     category: "Interactive 3D Real Estate Web",
     src: "/assets/backgrounds/happy-land.jpg",
+    logo: "/assets/project-logos/happy-land.webp",
     live: "https://happylandfarm.vn",
     github: "",
     description: "Interactive web platform for the Happy Land project in Ia Pa, Gia Lai, featuring an interactive 3D masterplan (Sa bàn 3D), investment calculator, legal & operational documentation portal, bilingual support, and Cloudflare Workers backend.",
@@ -159,6 +165,7 @@ const projects: Project[] = [
     title: "PDH Studio",
     category: "Desktop Media & Automation Suite",
     src: "/assets/backgrounds/pdh-studio.jpg",
+    logo: "/assets/project-logos/pdh-studio.png",
     live: "",
     github: "",
     description: "Cross-platform Electron desktop studio (Windows & macOS) for media caption overlays, automated video rendering pipelines, and document conversion workflows built on a modular TypeScript monorepo.",
@@ -173,6 +180,7 @@ const projects: Project[] = [
     title: "PDH 3D Portfolio",
     category: "Interactive 3D Portfolio",
     src: "/assets/backgrounds/pdh-portfolio.jpg",
+    logo: "/assets/project-logos/pdh-portfolio.svg",
     live: "https://www.phamduchieu.site",
     github: "https://github.com/phamduchieu3112/pdh-portfolio",
     description: "Personal interactive 3D portfolio featuring an interactive mechanical keyboard scene, smooth scroll choreography, responsive dark/light design, and project case studies.",

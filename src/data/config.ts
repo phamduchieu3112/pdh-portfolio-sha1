@@ -31,7 +31,7 @@ const config = {
   githubRepo: "pdh-portfolio",
   social: {
     twitter: "https://x.com/pdhieuuu",
-    linkedin: "",
+    linkedin: "https://www.linkedin.com/in/pdhieuuu/",
     instagram: "https://www.instagram.com/pdhieuuu",
     facebook: "https://www.facebook.com/lf.pdh/",
     github: "https://github.com/phamduchieu3112",

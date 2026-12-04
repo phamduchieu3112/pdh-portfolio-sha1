@@ -21,7 +21,7 @@ const Blur = ({ animate, delay, children }: { animate: boolean; delay: number; c
   animate ? <BlurIn delay={delay}>{children}</BlurIn> : <div>{children}</div>;
 const HeroSection = () => {
   const { isLoading } = usePreloader();
-  const lastSpace = config.author.lastIndexOf(" ");
+  const firstSpace = config.author.indexOf(" ");
 
   return (
     <SectionWrapper id="hero" className={cn("relative w-full h-screen")}>
@@ -54,13 +54,13 @@ const HeroSection = () => {
                     <h1
                       className={cn(
                         "leading-none text-left text-foreground",
-                        "font-bold text-[clamp(2rem,10vw,4.5rem)] md:text-[clamp(2rem,4.5vw,5.5rem)]",
+                        "font-bold text-[clamp(1.75rem,9.5vw,4.5rem)] md:text-[clamp(2rem,4.5vw,5.5rem)]",
                         "cursor-default font-display"
                       )}
                     >
-                      {config.author.slice(0, lastSpace)}{" "}
+                      {config.author.slice(0, firstSpace)}{" "}
                       <br />
-                      {config.author.slice(lastSpace + 1)}
+                      <span className="whitespace-nowrap">{config.author.slice(firstSpace + 1)}</span>
                     </h1>
                   </TooltipTrigger>
                   <TooltipContent
@@ -96,11 +96,11 @@ const HeroSection = () => {
                   <SiGithub size={24} aria-hidden="true" />
                 </Link>
               </Button>
-              <span className="inline-flex items-center gap-2 rounded-md border px-3 py-2 text-sm text-muted-foreground">
-                <SiLinkedin size={20} aria-hidden="true" />
-                <span className="sr-only">LinkedIn </span>
-                <span lang="vi">Chưa cập nhật</span>
-              </span>
+              <Button asChild variant="outline" size="icon">
+                <Link href={config.social.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+                  <SiLinkedin size={24} aria-hidden="true" />
+                </Link>
+              </Button>
             </div>
           </div>
         </div>

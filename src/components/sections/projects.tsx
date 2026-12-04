@@ -15,6 +15,7 @@ import { ArrowUpRight } from "lucide-react";
 import { motion } from "motion/react";
 
 import projects, { Project } from "@/data/projects";
+import { cn } from "@/lib/utils";
 import { SectionHeader } from "./section-header";
 
 import SectionWrapper from "../ui/section-wrapper";
@@ -55,15 +56,40 @@ const ProjectsLinks = ({ live, github }: Pick<Project, "live" | "github">) => {
   );
 };
 
+const ProjectLogo = ({ project, compact = false }: { project: Project; compact?: boolean }) => {
+  const lightSurface = project.id === "happy-land" || project.id === "pdh-studio";
+
+  return (
+    <div
+      className={cn(
+        "flex shrink-0 items-center justify-center shadow-xl ring-1 ring-white/25 backdrop-blur-md",
+        lightSurface ? "bg-white/95" : "bg-slate-950/60 dark:bg-slate-950/70",
+        compact
+          ? "h-11 w-11 rounded-xl p-1 md:h-12 md:w-12"
+          : "h-16 w-16 rounded-2xl p-2 transition-transform duration-300 motion-safe:group-hover:scale-105 md:h-20 md:w-20 md:p-2.5",
+      )}
+    >
+      {/* App marks are already sized for display and include local SVGs. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={project.logo}
+        alt={`${project.title} logo`}
+        className="h-full w-full object-contain"
+        loading={compact ? "eager" : "lazy"}
+      />
+    </div>
+  );
+};
+
 const ProjectCard = ({ project }: { project: Project }) => {
   const [isHovered, setIsHovered] = useState(false);
 
   return (
     <div className="flex items-center justify-center">
       <ResponsiveDialog>
-        <ResponsiveDialogTrigger className="bg-transparent flex justify-center w-full">
+        <ResponsiveDialogTrigger aria-label={project.title} className="bg-transparent flex justify-center w-full">
           <div
-            className="group relative w-full max-w-[400px] h-auto rounded-lg overflow-hidden ring-1 ring-white/5"
+            className="group relative h-auto min-h-52 w-full max-w-[400px] overflow-hidden rounded-lg ring-1 ring-white/5"
             style={{ aspectRatio: "3/2" }}
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
@@ -75,6 +101,9 @@ const ProjectCard = ({ project }: { project: Project }) => {
               alt={project.title}
               isHovered={isHovered}
             />
+            <div className="pointer-events-none absolute inset-x-0 bottom-24 top-5 flex items-center justify-center">
+              <ProjectLogo project={project} />
+            </div>
             <div className="absolute w-full h-24 bottom-0 left-0 bg-gradient-to-t from-background via-background/80 to-transparent pointer-events-none z-10">
               <div className="flex flex-col h-full items-start justify-end p-4">
                 <div className="text-lg text-left [text-shadow:0_1px_4px_rgba(0,0,0,0.6)]">
@@ -92,13 +121,16 @@ const ProjectCard = ({ project }: { project: Project }) => {
           {/* Sticky header */}
           <div className="shrink-0 border-b border-border bg-background/80 backdrop-blur-sm px-4 py-5 md:px-8">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="min-w-0">
-                <ResponsiveDialogTitle className="font-display text-xl md:text-2xl font-bold text-foreground tracking-tight">
-                  {project.title}
-                </ResponsiveDialogTitle>
-                <span className="mt-2 inline-block text-[11px] uppercase tracking-widest text-muted-foreground border border-border rounded-full px-3 py-0.5">
-                  {project.category}
-                </span>
+              <div className="flex min-w-0 items-center gap-3.5">
+                <ProjectLogo project={project} compact />
+                <div className="min-w-0">
+                  <ResponsiveDialogTitle className="font-display text-xl md:text-2xl font-bold text-foreground tracking-tight">
+                    {project.title}
+                  </ResponsiveDialogTitle>
+                  <span className="mt-2 inline-block text-[11px] uppercase tracking-widest text-muted-foreground border border-border rounded-full px-3 py-0.5">
+                    {project.category}
+                  </span>
+                </div>
               </div>
               <ProjectsLinks live={project.live} github={project.github} />
             </div>

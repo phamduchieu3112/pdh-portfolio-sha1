@@ -10,6 +10,11 @@ const BUTTONS = [
     icon: SiGithub,
   },
   {
+    name: "LinkedIn",
+    href: config.social.linkedin,
+    icon: SiLinkedin,
+  },
+  {
     name: "X",
     href: config.social.twitter,
     icon: SiX,
@@ -31,16 +36,11 @@ const SocialMediaButtons = () => {
     <div className="z-10 flex flex-wrap items-center justify-center">
       {BUTTONS.map(({ name, href, icon: Icon }) => (
         <Button asChild variant="ghost" size="icon" key={name}>
-          <Link href={href} target="_blank" rel="noopener" aria-label={name}>
+          <Link href={href} target="_blank" rel="noopener noreferrer" aria-label={name}>
             <Icon size={24} aria-hidden="true" />
           </Link>
         </Button>
       ))}
-      <span className="inline-flex items-center gap-2 px-2 text-sm text-muted-foreground">
-        <SiLinkedin size={20} aria-hidden="true" />
-        <span className="sr-only">LinkedIn </span>
-        <span lang="vi">Chưa cập nhật</span>
-      </span>
     </div>
   );
 };

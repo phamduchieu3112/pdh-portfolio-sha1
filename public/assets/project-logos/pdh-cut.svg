@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <!-- Crisp Swiss pearl-ivory background -->
+    <linearGradient id="bg3" x1="48" y1="24" x2="464" y2="488" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="55%" stop-color="#F3F7F4"/>
+      <stop offset="100%" stop-color="#E3ECE7"/>
+    </linearGradient>
+    <!-- Crisp sage hairline border -->
+    <linearGradient id="rim3" x1="24" y1="24" x2="488" y2="488" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D1E0D7"/>
+      <stop offset="100%" stop-color="#9EBBAE"/>
+    </linearGradient>
+    <!-- Upper deep-forest timeline block -->
+    <linearGradient id="forestClip3" x1="110" y1="140" x2="340" y2="245" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B3B22"/>
+      <stop offset="100%" stop-color="#146C3E"/>
+    </linearGradient>
+    <!-- Lower vivid-emerald timeline block -->
+    <linearGradient id="emeraldClip3" x1="170" y1="265" x2="400" y2="375" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <!-- Warm Swiss Gold Play Wedge -->
+    <linearGradient id="goldPlay3" x1="230" y1="185" x2="345" y2="325" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="50%" stop-color="#E8C547"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+    <filter id="drop3" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#0B3B22" flood-opacity="0.16"/>
+    </filter>
+    <filter id="wedgeDrop3" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#0B3B22" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+
+  <!-- App Tile -->
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#bg3)"/>
+  <rect x="25.5" y="25.5" width="461" height="461" rx="110.5" fill="none" stroke="url(#rim3)" stroke-width="3"/>
+
+  <!-- Subtle Swiss editorial timeline guide ticks -->
+  <g stroke="#B7CCC0" stroke-width="4" stroke-linecap="round">
+    <line x1="132" y1="104" x2="132" y2="118"/>
+    <line x1="194" y1="104" x2="194" y2="114"/>
+    <line x1="256" y1="98" x2="256" y2="118" stroke="#0E4D2D" stroke-opacity="0.55"/>
+    <line x1="318" y1="104" x2="318" y2="114"/>
+    <line x1="380" y1="104" x2="380" y2="118"/>
+  </g>
+
+  <!-- Precision Swiss vertical playhead needle behind blocks -->
+  <line x1="256" y1="126" x2="256" y2="394" stroke="#0B3B22" stroke-width="5" stroke-linecap="round" stroke-opacity="0.20"/>
+
+  <!-- Staggered Editorial Timeline Blocks with clean parallel 28-deg architectural bevel -->
+  <g filter="url(#drop3)">
+    <!-- Top Forest Clip Block: angled right edge (334,148)->(284,244) -->
+    <path d="M 136 148
+             L 334 148
+             L 284 244
+             L 136 244
+             C 120 244 108 232 108 216
+             L 108 176
+             C 108 160 120 148 136 148 Z"
+          fill="url(#forestClip3)"/>
+
+    <!-- Bottom Emerald Clip Block: exact parallel angled left edge (228,268)->(178,364) -->
+    <path d="M 228 268
+             L 376 268
+             C 392 268 404 280 404 296
+             L 404 336
+             C 404 352 392 364 376 364
+             L 178 364
+             Z"
+          fill="url(#emeraldClip3)"/>
+  </g>
+
+  <!-- Gold Play Triangle centered across the staggered timeline seam -->
+  <g filter="url(#wedgeDrop3)">
+    <path d="M 218 198
+             C 218 186 231 179 241 185
+             L 340 243
+             C 350 249 350 263 340 269
+             L 241 327
+             C 231 333 218 326 218 314 Z"
+          fill="url(#goldPlay3)" stroke="#F6F9F7" stroke-width="7" stroke-linejoin="round"/>
+  </g>
+</svg>

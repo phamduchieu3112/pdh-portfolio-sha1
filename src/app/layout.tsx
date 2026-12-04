@@ -56,6 +56,7 @@ const personJsonLd = {
   description: config.tagline,
   sameAs: [
     config.social.github,
+    config.social.linkedin,
     config.social.twitter,
     config.social.instagram,
     config.social.facebook,
