@@ -46,8 +46,9 @@ export async function POST(req: Request) {
 
     const resend = new Resend(apiKey);
     const { data: resendData, error: resendError } = await resend.emails.send({
-      from: "Portfolio <onboarding@resend.dev>",
+      from: "Pham Duc Hieu Portfolio <contact@phamduchieu.site>",
       to: [config.email],
+      replyTo: zodData.email,
       subject: "Contact from Pham Duc Hieu Portfolio",
       react: EmailTemplate({
         fullName: zodData.fullName,
