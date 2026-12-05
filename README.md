@@ -4,6 +4,12 @@ Interactive portfolio of Pham Duc Hieu, AI / Software Engineer and Robotics Engi
 
 [Live portfolio](https://www.phamduchieu.site) · [GitHub repository](https://github.com/phamduchieu3112/pdh-portfolio-sha1)
 
+## Repository and deployment
+
+The [original SHA-256 repository](https://github.com/phamduchieu3112/pdh-portfolio) is archived and read-only. This SHA-1 repository is the active repository.
+
+Pushing with `git push origin main` automatically deploys the production site through Vercel's GitHub integration.
+
 ## Local development
 
 Use Node.js 24 and the pnpm version specified in `package.json`.
