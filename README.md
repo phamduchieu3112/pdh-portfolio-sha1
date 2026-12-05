@@ -2,15 +2,15 @@
 
 Interactive portfolio of Pham Duc Hieu, AI / Software Engineer and Robotics Engineering student at VNU-UET. Explore a 3D mechanical keyboard, experience, and project case studies.
 
-[Live portfolio](https://www.phamduchieu.site) · [GitHub repository](https://github.com/phamduchieu3112/pdh-portfolio)
+[Live portfolio](https://www.phamduchieu.site) · [GitHub repository](https://github.com/phamduchieu3112/pdh-portfolio-sha1)
 
 ## Local development
 
 Use Node.js 24 and the pnpm version specified in `package.json`.
 
 ```bash
-git clone https://github.com/phamduchieu3112/pdh-portfolio.git
-cd pdh-portfolio
+git clone https://github.com/phamduchieu3112/pdh-portfolio-sha1.git
+cd pdh-portfolio-sha1
 pnpm install --frozen-lockfile
 pnpm dev
 ```

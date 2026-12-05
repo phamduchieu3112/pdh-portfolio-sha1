@@ -33,7 +33,7 @@ const config = {
   email: "phamduchieu3112@gmail.com",
   site: "https://www.phamduchieu.site",
   githubUsername: "phamduchieu3112",
-  githubRepo: "pdh-portfolio",
+  githubRepo: "pdh-portfolio-sha1",
   social: {
     twitter: "https://x.com/pdhieuuu",
     linkedin: "https://www.linkedin.com/in/pdhieuuu/",

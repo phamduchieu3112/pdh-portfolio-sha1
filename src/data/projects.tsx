@@ -255,7 +255,7 @@ const projects: Project[] = [
     src: "/assets/backgrounds/pdh-portfolio.jpg",
     logo: "/assets/project-logos/pdh-portfolio.svg",
     live: "https://www.phamduchieu.site",
-    github: "https://github.com/phamduchieu3112/pdh-portfolio",
+    github: "https://github.com/phamduchieu3112/pdh-portfolio-sha1",
     description: "Interactive portfolio built with Next.js and React, featuring a real-time 3D mechanical keyboard, GSAP scroll sequences, and Motion transitions. It includes responsive project dialogs, MDX writing, live cursors and chat via Socket.IO, and a Resend-powered contact form.",
     screenshots: [],
     skills: {
