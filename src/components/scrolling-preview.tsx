@@ -35,7 +35,7 @@ const ScrollingPreview = ({
   const { reducedMotion: reduceMotion } = usePerfProfile();
   const viewportRef = useRef<HTMLDivElement>(null);
   const [scrollPx, setScrollPx] = useState(0);
-  const [bgReady, setBgReady] = useState(false);
+  const [loadedBg, setLoadedBg] = useState<string>();
 
   useEffect(() => {
     let cancelled = false;
@@ -62,14 +62,11 @@ const ScrollingPreview = ({
   // Preload the wallpaper so a missing/404 file falls back to the gradient
   // instead of rendering a broken background.
   useEffect(() => {
-    if (!bg) {
-      setBgReady(false);
-      return;
-    }
+    if (!bg) return;
     let cancelled = false;
     const img = new window.Image();
-    img.onload = () => !cancelled && setBgReady(true);
-    img.onerror = () => !cancelled && setBgReady(false);
+    img.onload = () => !cancelled && setLoadedBg(bg);
+    img.onerror = () => !cancelled && setLoadedBg(undefined);
     img.src = bg;
     return () => {
       cancelled = true;
@@ -93,7 +90,7 @@ const ScrollingPreview = ({
           position: "absolute",
           inset: 0,
           backgroundColor: "#0f172a",
-          backgroundImage: bgReady && bg ? `url("${bg}")` : FALLBACK_BG,
+          backgroundImage: bg && loadedBg === bg ? `url("${bg}")` : FALLBACK_BG,
           backgroundSize: "cover",
           backgroundPosition: "center",
         }}
