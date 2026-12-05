@@ -1,8 +1,8 @@
 const config = {
   title: "Pham Duc Hieu | AI / Software Engineer",
   description: {
-    long: "Portfolio of Pham Duc Hieu, AI / Software Engineer and Robotics Engineering student at VNU-UET. Explore PDH Cut, MatchMate, Hz, AI Tutor, Minimalist Vocab Studio, Happy Land Gia Lai, and browser utilities including Studocu + Scribd Helper.",
-    short: "Explore the interactive 3D portfolio of Pham Duc Hieu — AI / Software Engineer building AI tools, desktop apps, and web platforms.",
+    long: "Portfolio of Pham Duc Hieu, AI / Software Engineer and Robotics Engineering student at VNU-UET.",
+    short: "Portfolio of Pham Duc Hieu, AI / Software Engineer and Robotics Engineering student at VNU-UET.",
   },
   keywords: [
     "Pham Duc Hieu",
