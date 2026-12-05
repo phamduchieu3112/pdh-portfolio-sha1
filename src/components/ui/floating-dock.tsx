@@ -88,13 +88,12 @@ const FloatingDockDesktop = ({
   items: { title: string; icon: React.ReactNode }[];
   className?: string;
 }) => {
-  const { reducedMotion } = usePerfProfile();
+  const { isMobile, reducedMotion } = usePerfProfile();
   let mouseX = useMotionValue(Infinity);
   const [showHint, setShowHint] = useState(true);
-  const timer = useRef<NodeJS.Timeout>(null);
   const controls = useAnimation();
   useEffect(() => {
-    if (showHint && !reducedMotion) {
+    if (showHint && !reducedMotion && !isMobile) {
       controls.start({
         opacity: [0, 1, 1, 0],
         x: [-50, -50, 50, 50],
@@ -110,22 +109,19 @@ const FloatingDockDesktop = ({
     } else {
       controls.stop();
     }
-    return () => {
-      controls.stop();
-      if (timer.current) clearInterval(timer.current);
-    };
-  }, [showHint, reducedMotion, controls]);
+    return () => controls.stop();
+  }, [showHint, reducedMotion, isMobile, controls]);
   return (
-    <div className="relative h-fit flex items-center justify-center pointer-events-auto">
+    <div className="relative flex h-fit max-w-full items-center justify-center pointer-events-auto">
       <motion.div
         onMouseMove={(e) => {
-          mouseX.set(reducedMotion ? Infinity : e.clientX);
+          mouseX.set(reducedMotion || isMobile ? Infinity : e.clientX);
           setShowHint(false);
         }}
         onMouseLeave={() => mouseX.set(Infinity)}
         className={cn(
-          "flex gap-2 md:gap-4",
-          "mx-auto h-16 items-end  rounded-2xl bg-white/30 dark:bg-black/50  px-4 pb-3",
+          "mx-auto flex max-w-full items-end rounded-2xl bg-white/30 px-4 pb-3 dark:bg-black/50 md:h-16 md:gap-4",
+          "max-md:min-h-16 max-md:flex-wrap max-md:justify-center max-md:gap-x-1 max-md:gap-y-6 max-md:px-2 max-md:pt-3",
           className
         )}
       >
@@ -133,7 +129,7 @@ const FloatingDockDesktop = ({
           <IconContainer mouseX={mouseX} key={item.title} {...item} />
         ))}
       </motion.div>
-      {showHint && !reducedMotion && (
+      {showHint && !reducedMotion && !isMobile && (
         <div
           className="z-10 absolute t-0 w-full h-full pointer-events-none"
           onMouseEnter={() => setShowHint(false)}
@@ -207,28 +203,36 @@ function IconContainer({
   });
 
   const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
 
   return (
     <motion.div
       ref={ref}
       style={{ width: reducedMotion ? 40 : width, height: reducedMotion ? 40 : height }}
+      role="img"
+      aria-label={title}
+      tabIndex={0}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      className="aspect-square rounded-full bg-secondary/30 flex items-center justify-center relative"
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      className="relative flex aspect-square shrink-0 items-center justify-center rounded-full bg-secondary/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
     >
       <AnimatePresence>
-        {hovered && (
+        {(hovered || focused) && (
           <motion.div
             initial={{ opacity: 0, y: 10, x: "-50%" }}
             animate={{ opacity: 1, y: 0, x: "-50%" }}
             exit={{ opacity: 0, y: 2, x: "-50%" }}
-            className="px-2 py-0.5 whitespace-pre rounded-md bg-popover border border-border text-popover-foreground absolute left-1/2 -translate-x-1/2 -bottom-8 w-fit text-xs"
+            aria-hidden="true"
+            className="absolute -bottom-8 left-1/2 z-10 w-fit whitespace-pre rounded-md border border-border bg-popover px-2 py-0.5 text-xs text-popover-foreground"
           >
             {title}
           </motion.div>
         )}
       </AnimatePresence>
       <motion.div
+        aria-hidden="true"
         style={{ width: reducedMotion ? 20 : widthIcon, height: reducedMotion ? 20 : heightIcon }}
         className="flex items-center justify-center"
       >

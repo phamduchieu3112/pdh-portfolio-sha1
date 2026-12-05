@@ -5,9 +5,10 @@ import { getBlogPosts } from "@/lib/mdx";
 
 export function GET() {
   const projectLines = projects.map((p) => {
-    const source = p.github ? ` (source: ${p.github})` : "";
-    const title = p.live ? `[${p.title}](${p.live})` : p.title;
-    return `- ${title}: ${p.category}${source}`;
+    const url = p.live || p.github;
+    const title = url ? `[${p.title}](${url})` : p.title;
+    const source = p.live && p.github ? ` [Source](${p.github})` : "";
+    return `- ${title} (${p.category}): ${p.description}${source}`;
   });
 
   const experience = EXPERIENCE.flatMap((e) => [

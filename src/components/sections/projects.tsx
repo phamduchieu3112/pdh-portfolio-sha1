@@ -57,13 +57,11 @@ const ProjectsLinks = ({ live, github }: Pick<Project, "live" | "github">) => {
 };
 
 const ProjectLogo = ({ project, compact = false }: { project: Project; compact?: boolean }) => {
-  const lightSurface = project.id === "happy-land" || project.id === "pdh-studio";
-
   return (
     <div
       className={cn(
         "flex shrink-0 items-center justify-center shadow-xl ring-1 ring-white/25 backdrop-blur-md",
-        lightSurface ? "bg-white/95" : "bg-slate-950/60 dark:bg-slate-950/70",
+        project.lightLogoSurface ? "bg-white/95" : "bg-slate-950/60 dark:bg-slate-950/70",
         compact
           ? "h-11 w-11 rounded-xl p-1 md:h-12 md:w-12"
           : "h-16 w-16 rounded-2xl p-2 transition-transform duration-300 motion-safe:group-hover:scale-105 md:h-20 md:w-20 md:p-2.5",
@@ -138,7 +136,7 @@ const ProjectCard = ({ project }: { project: Project }) => {
 
           {/* Scrollable content */}
           <ScrollArea className="flex-1" type="always" data-lenis-prevent>
-            <div className="px-8 py-8">
+            <div className="px-4 py-8 md:px-8">
               {/* Tech stack */}
               <motion.div
                 initial={{ opacity: 0, y: 12 }}

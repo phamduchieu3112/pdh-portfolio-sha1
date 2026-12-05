@@ -9,18 +9,20 @@ import { useToast } from "../ui/use-toast";
 import { themeDisclaimers } from "@/data/constants";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 
+const subscribeToHydration = () => () => {};
+
 export default function FunnyThemeToggle({
   className,
 }: {
   className?: string;
 }) {
   const { setTheme, theme } = useTheme();
+  // The saved theme is available in the browser before the server markup hydrates.
+  const isHydrated = React.useSyncExternalStore(subscribeToHydration, () => true, () => false);
   const [counter, setCounter] = React.useState({ dark: 0, light: 0 });
   const { toast } = useToast();
-  const ref = React.useRef<HTMLButtonElement>(null);
 
   const toggleTheme = async (newTheme: string, event?: React.MouseEvent) => {
-    // @ts-ignore
     if (!document.startViewTransition || !event) {
       setTheme(newTheme);
       return;
@@ -35,7 +37,6 @@ export default function FunnyThemeToggle({
     const bottom = window.innerHeight - top;
     const maxRadius = Math.hypot(Math.max(left, right), Math.max(top, bottom));
 
-    // @ts-ignore
     const transition = document.startViewTransition(() => {
       flushSync(() => {
         setTheme(newTheme);
@@ -78,7 +79,7 @@ export default function FunnyThemeToggle({
 
   return (
     <>
-      {theme === "light" ? (
+      {isHydrated && theme === "light" ? (
         <Button
           variant="outline"
           size="icon"

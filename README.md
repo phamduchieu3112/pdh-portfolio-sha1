@@ -1,6 +1,6 @@
 # Pham Duc Hieu — 3D Portfolio
 
-Interactive portfolio of Pham Duc Hieu, AI / Software Engineer and Robotics Engineering student at VNU-UET. Explore a 3D mechanical keyboard, experience, and seven project case studies.
+Interactive portfolio of Pham Duc Hieu, AI / Software Engineer and Robotics Engineering student at VNU-UET. Explore a 3D mechanical keyboard, experience, and project case studies.
 
 [Live portfolio](https://www.phamduchieu.site) · [GitHub repository](https://github.com/phamduchieu3112/pdh-portfolio)
 
@@ -26,7 +26,7 @@ Open [the local site](http://localhost:3000). Copy `.env.example` to `.env.local
 ## Checks
 
 ```bash
-pnpm exec tsc --noEmit
+pnpm typecheck
 pnpm lint
 pnpm build
 ```
