@@ -6,9 +6,9 @@ import type { KeyboardScene } from "./scene";
 
 export type KeyboardSection = "hero" | "skills" | "projects" | "contact";
 const SCROLL_SECTIONS = [
-  { id: "skills", previous: "hero", threshold: 0.5 },
-  { id: "projects", previous: "skills", threshold: 0.7 },
-  { id: "contact", previous: "projects", threshold: 0.3 },
+  { id: "projects", previous: "hero", threshold: 0.7 },
+  { id: "skills", previous: "projects", threshold: 0.7 },
+  { id: "contact", previous: "skills", threshold: 0.3 },
 ] as const;
 
 type Vector = { x: number; y: number; z: number };
@@ -77,9 +77,9 @@ export function createKeyboardMotion(
     const mobile = window.innerWidth < 768;
     const fit = Math.min(1, window.innerWidth / window.innerHeight * 1.05);
     const [centerX, centerY, centerZ] = scene.document.camera.target;
-    const size = fit * (section === "hero" ? 0.8 : section === "contact" ? 0.75 : section === "skills" ? (mobile ? 0.88 : 1.05) : 0.95);
+    const size = fit * (section === "hero" ? (mobile ? Math.min(0.73, 0.36 / fit) : 0.8) : section === "contact" ? 0.75 : section === "skills" ? (mobile ? 0.88 : 1.05) : 0.95);
     const right = !mobile && section === "hero" ? 2.5 : !mobile && section === "contact" ? 3.8 : 0;
-    const up = mobile && section === "hero" ? -1.8 : section === "contact" ? -0.8 : 0;
+    const up = mobile && section === "hero" ? -2.7 : section === "contact" ? -0.8 : 0;
     return {
       // The placement origin is the keyboard's geometry center, independent of its labels.
       position: {
@@ -107,7 +107,7 @@ export function createKeyboardMotion(
     for (const [value, destination] of [[position, target.position], [rotation, target.rotation], [scale, target.scale]] as const) {
       sectionTweens.push(gsap.to(value, { ...destination, duration: immediate ? 0 : 1, ease: "power1.out", overwrite: true, onUpdate: applyPose }));
     }
-    api.setNodeVisible(scene.labelsId, next === "skills");
+    api.setNodeVisible(scene.labelsId, next === "skills" && document.documentElement.classList.contains("dark") && document.documentElement.lang === "en");
     showCounter(next === "skills" && inSkills());
     if (next === "hero") {
       // The legacy restart() skips the configured 2.5s delay. Keep the live

@@ -1,5 +1,9 @@
 "use client";
 
+import Link from "next/link";
+import { usePreferences } from "../preferences";
+import { ReleaseInfo } from "../activity";
+import { studies, viet } from "@/data/studies";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Download, Github, X } from "lucide-react";
@@ -17,12 +21,20 @@ import {
 } from "../ui/responsive-dialog";
 import ScrollingPreview from "../scrolling-preview";
 
-const filters = ["All", "Desktop", "Web", "Extensions"] as const;
+const filters = ["All", "Desktop", "Web", "Mobile", "AI", "Tools", "Extensions"] as const;
 type Filter = (typeof filters)[number];
 
 export default function ProjectsSection() {
   const [filter, setFilter] = useState<Filter>("All");
-  const visible = projects.filter((project) => filter === "All" || project.group === filter);
+  const { vi } = usePreferences();
+  const labels: Record<Filter, string> = { All: "Tất cả", Desktop: "Máy tính", Web: "Web", Mobile: "Di động", AI: "AI", Tools: "Công cụ", Extensions: "Tiện ích" };
+  const tags = {
+    Mobile: ["personal-tutor", "module-shadowrocket-ios"],
+    AI: ["ai-tutor", "pdh-cut"],
+    Tools: ["pdhkey", "pdhconvert", "pdh-studio", "studocu-downloader", "module-shadowrocket-ios"],
+  };
+  const visible = projects.filter(p => filter === "All" || p.group === filter ||
+    ((filter === "Mobile" || filter === "AI" || filter === "Tools") && tags[filter].includes(p.id)));
   const featured = visible.filter((project) => project.highlight);
   const others = visible.filter((project) => !project.highlight);
 
@@ -33,17 +45,17 @@ export default function ProjectsSection() {
   }, [filter]);
 
   return (
-    <section id="projects" aria-labelledby="projects-heading" className="relative isolate pb-24 pt-24 lg:pt-32">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-slate-100/85 dark:bg-background/80 [mask-image:linear-gradient(to_bottom,transparent,#000_5rem,#000_calc(100%-5rem),transparent)]" />
-      <div className="mx-auto max-w-7xl px-4 sm:px-8">
-        <div className="mb-7 flex flex-col gap-5 md:mb-10 md:flex-row md:items-end md:justify-between">
-          <h2 id="projects-heading" className="flex items-start gap-3 text-4xl font-bold tracking-tight md:text-6xl lg:text-7xl">
-            Projects
+    <section id="projects" aria-labelledby="projects-heading" className="relative isolate pb-24 pt-24">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 panel" />
+      <div className="wrap">
+        <div className="mb-7 flex flex-col gap-5 md:mb-10 xl:flex-row xl:items-end xl:justify-between">
+          <h2 id="projects-heading" className="display flex items-start gap-3">
+            {vi ? "Dự án" : "Projects"}
             <span aria-hidden="true" className="mt-1 font-sans text-base font-medium tracking-normal text-muted-foreground md:text-xl">
               ({visible.length})
             </span>
           </h2>
-          <div role="group" aria-label="Filter projects" className="flex w-fit max-w-full flex-wrap rounded-3xl border bg-background/90 p-1 backdrop-blur-md">
+          <div role="group" aria-label="Filter projects" className="project-filters flex w-fit max-w-full flex-wrap rounded-3xl border bg-background/90 p-1 backdrop-blur-md">
             {filters.map((group) => (
               <button
                 key={group}
@@ -57,11 +69,11 @@ export default function ProjectsSection() {
                     : "text-muted-foreground hover:bg-secondary hover:text-foreground",
                 )}
               >
-                {group}
+                {vi ? labels[group] : group}
               </button>
             ))}
           </div>
-          <span role="status" className="sr-only">{visible.length} projects shown</span>
+          <span role="status" className="sr-only">{visible.length} {vi ? "dự án" : "projects shown"}</span>
         </div>
 
         {featured.length > 0 && (
@@ -94,7 +106,10 @@ function ProjectLogo({ project }: { project: Project }) {
 }
 
 function ProjectCard({ project, wide }: { project: Project; wide?: boolean }) {
-  const { highlight, title, category, src } = project;
+  const { vi } = usePreferences();
+  const { title, src } = project;
+  const highlight = vi ? viet[project.id]?.[2] : project.highlight;
+  const category = vi ? viet[project.id]?.[0] : project.category;
 
   return (
     <ResponsiveDialog>
@@ -138,7 +153,10 @@ function ProjectCard({ project, wide }: { project: Project; wide?: boolean }) {
 }
 
 function ProjectDetails({ project }: { project: Project }) {
-  const { title, category, description, skills, github, live } = project;
+  const { vi } = usePreferences();
+  const { title, skills, github, live } = project;
+  const [category, description] = vi ? viet[project.id] : [project.category, project.description];
+  const study = studies.some(note => note.id === project.id);
   const download = live.endsWith("/releases");
   const technologies = Array.from(new Set([...skills.frontend, ...skills.backend]));
 
@@ -149,6 +167,7 @@ function ProjectDetails({ project }: { project: Project }) {
         <div className="min-w-0 flex-1">
           <ResponsiveDialogTitle className="text-lg font-bold md:text-2xl">{title}</ResponsiveDialogTitle>
           <p className="mt-1 text-sm text-muted-foreground">{category}</p>
+          <p className="ink mt-1 text-xs">{live.endsWith("/releases") ? (vi ? "Có bản tải về" : "Download available") : live ? (vi ? "Đang hoạt động" : "Live") : github ? (vi ? "Mã nguồn công khai" : "Public source") : (vi ? "Dự án riêng" : "Private project")}</p>
         </div>
         <ResponsiveDialogClose aria-label="Close" className="grid size-11 shrink-0 place-items-center rounded-full bg-muted md:hidden">
           <X aria-hidden="true" className="size-5" />
@@ -165,12 +184,18 @@ function ProjectDetails({ project }: { project: Project }) {
           </li>
         ))}
       </ul>
+      <ReleaseInfo id={project.id}/>
+      <ResponsiveDialogClose asChild>
+        <Link href={"/projects/" + project.id} className="action mb-3">
+        {study ? vi ? "Đọc bài kỹ thuật" : "Read case study" : vi ? "Trang dự án" : "Project page"}<ArrowUpRight size={16}/>
+        </Link>
+      </ResponsiveDialogClose>
       {(github || live) && (
         <div className="flex flex-wrap gap-3 pb-2 md:pb-0">
           {live && (
             <Button asChild size="lg" className="gap-2 rounded-xl">
               <a href={live} target="_blank" rel="noopener noreferrer">
-                {download ? "Releases" : "Visit site"}
+                {download ? vi ? "Bản phát hành" : "Releases" : vi ? "Mở trang" : "Visit site"}
                 {download ? <Download className="size-4" aria-hidden="true" /> : <ArrowUpRight className="size-4" aria-hidden="true" />}
               </a>
             </Button>

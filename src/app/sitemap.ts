@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import projects from "@/data/projects";
 import { config } from "@/data/config";
 import { getBlogPosts } from "@/lib/mdx";
 
@@ -21,6 +22,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.7,
     },
+    ...projects.map(p => ({ url: config.site + "/projects/" + p.id })),
     ...posts,
   ];
 }

@@ -1,39 +1,20 @@
-import React, { Suspense } from "react";
-import Link from "next/link";
-import { footer } from "./config";
-import { Button } from "../ui/button";
+"use client";
+
+import { HomeAnchor } from "@/components/home-anchor";
+import type { ReactNode } from "react";
+import { ArrowUp } from "lucide-react";
+import { usePreferences } from "../preferences";
 import SocialMediaButtons from "../social/social-media-icons";
-import { config } from "@/data/config";
 
-function CopyrightYear() {
-  const year = new Date().getFullYear();
-  return <>{year}</>;
-}
-
-function Footer() {
-  return (
-    <footer className="flex w-full shrink-0 flex-col items-center gap-2 border-t border-border px-4 py-6 sm:flex-row md:px-6 sm:justify-between">
-      <p className="text-xs text-gray-500 dark:text-gray-400">
-        ©{" "}
-        <Suspense fallback={null}>
-          <CopyrightYear />
-        </Suspense>{" "}
-        {config.author}. All rights reserved.
-      </p>
+export default function Footer({ githubStars }: { githubStars?: ReactNode }) {
+  const { vi } = usePreferences();
+  return <footer className="relative border-t bg-background">
+    <div className="wrap flex flex-col items-center justify-between gap-4 py-6 md:flex-row">
+      <p className="text-sm text-muted-foreground">© 2026 Pham Duc Hieu · {vi ? "Hà Nội" : "Hanoi"}</p>
       <SocialMediaButtons />
-      <nav className="flex gap-4 sm:gap-6 z-10">
-        {footer.map((link) => {
-          const { title, href } = link;
-
-          return (
-            <Button asChild key={href} variant="link">
-              <Link href={href}>{title}</Link>
-            </Button>
-          );
-        })}
-      </nav>
-    </footer>
-  );
+      <div className="flex items-center">{githubStars}
+        <HomeAnchor section="hero" className="action">{vi ? "Trang chủ" : "Home"}<ArrowUp size={16}/></HomeAnchor>
+      </div>
+    </div>
+  </footer>;
 }
-
-export default Footer;

@@ -6,7 +6,7 @@ import { SocketContext } from "@/contexts/socketio";
 import { SKILLS } from "@/data/constants";
 import { mergeKeyboardCounts } from "./wear";
 
-const skills = new Set(Object.values(SKILLS).map(skill => skill.name));
+const skills = new Set<string>(SKILLS.map(skill => skill.name));
 const sequences = new WeakMap<Socket, number>();
 
 export function useKeyboardCounts() {

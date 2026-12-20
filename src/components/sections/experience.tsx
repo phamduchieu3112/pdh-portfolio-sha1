@@ -1,144 +1,48 @@
-import { EXPERIENCE, SkillNames, SKILLS } from "@/data/constants";
-import { SectionHeader } from "./section-header";
-import { Badge } from "../ui/badge";
-import { cn } from "@/lib/utils";
-import SectionWrapper from "../ui/section-wrapper";
-import { motion } from "motion/react";
-import { usePreloader } from "../preloader";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+"use client";
 
-const ExperienceSection = () => {
-  return (
-    <SectionWrapper
-      id="experience"
-      className="flex flex-col items-center justify-center min-h-[120vh] py-20"
-    >
-      <div className="w-full max-w-4xl px-4 md:px-8 mx-auto">
-        <SectionHeader
-          id="experience"
-          title="Experience"
-          desc="My professional journey."
-          className="mb-12 md:mb-20 mt-0"
-        />
+import { BriefcaseBusiness, GraduationCap, ArrowUpRight } from "lucide-react";
+import { EXPERIENCE } from "@/data/constants";
+import { usePreferences } from "../preferences";
+import { ActivityCard } from "../activity";
+import projects from "@/data/projects";
+import { Writing } from "../writing";
 
-        <div className="flex flex-col gap-8 md:gap-12 relative">
-          {/* Connector Line - simplified to a subtle border */}
-          <div className="absolute left-8 md:left-1/2 top-4 bottom-4 w-px bg-border hidden md:block -translate-x-1/2" />
-
-          {EXPERIENCE.map((exp, index) => (
-            <div key={exp.id} className="relative">
-              <ExperienceCard experience={exp} index={index} />
-            </div>
-          ))}
-        </div>
+export function About() {
+  const { vi } = usePreferences();
+  return <section id="about" className="panel relative pb-4 pt-24">
+    <div className="wrap grid gap-4 md:grid-cols-[1.6fr_1fr] lg:grid-cols-[2.1fr_.8fr_1.1fr]">
+      <div className="surface p-6 sm:p-8">
+        <p className="eyebrow">{vi ? "Giới thiệu" : "About me"}</p>
+        <h2 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">{vi ? "Từ lớp học đến dòng lệnh" : "From the classroom to the terminal"}</h2>
+        <p className="mt-4 leading-7 text-muted-foreground">{vi ? "Mình thích viết phần mềm cho những việc thường ngày. Việc dạy thêm gợi ý cho mình cách kết hợp lịch học và học phí. Việc viết tài liệu song ngữ dẫn mình đến bài toán gõ tiếng Việt xen lẫn mã nguồn." : "I like building software around everyday routines. Tutoring led me to put attendance and tuition in one calendar. Writing bilingual documentation got me interested in switching between Vietnamese and code."}</p>
       </div>
-    </SectionWrapper>
-  );
-};
+      <a href="#projects" className="flex flex-col justify-between gap-4 rounded-[1.25rem] bg-gradient-to-br from-blue-600 to-indigo-700 p-6 text-white">
+        <ArrowUpRight size={26} className="self-end"/>
+        <span className="font-display text-6xl font-bold">{projects.length}</span>
+        <span>{vi ? "Dự án đã chọn" : "Selected projects"}</span>
+      </a>
+      <div className="grid md:max-lg:col-span-2"><ActivityCard/></div>
+    </div>
+  </section>;
+}
 
-const ExperienceCard = ({
-  experience,
-  index,
-}: {
-  experience: (typeof EXPERIENCE)[0];
-  index: number;
-}) => {
-  const { isLoading } = usePreloader();
-  return (
-    // under preloader: no hidden start style so server html shows the text; remount -> reveal as before
-    <motion.div
-      key={isLoading ? "static" : "reveal"}
-      initial={isLoading ? false : { opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      transition={{
-        duration: 0.4,
-        delay: index * 0.1,
-        ease: "easeOut",
-      }}
-      viewport={{ once: true, margin: "-50px" }}
-    >
-      <Card
-        className={cn(
-          "group bg-card text-card-foreground border-border",
-          "hover:border-primary/20 transition-colors duration-300",
-          "shadow-sm hover:shadow-md"
-        )}
-      >
-        <CardHeader className="pb-3">
-          <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
-            <div className="space-y-1">
-              <CardTitle className="text-xl font-bold tracking-tight">
-                {experience.title}
-              </CardTitle>
-              <div className="text-base font-medium text-muted-foreground">
-                {experience.company}
-              </div>
-            </div>
-            <ol className="relative flex flex-col gap-2.5 md:items-end">
-              {experience.periods.length > 1 && (
-                <span className="absolute left-[3.5px] md:left-auto md:right-[3.5px] top-2 bottom-2 w-px bg-border" />
-              )}
-              {experience.periods.map((p, i) => {
-                const active = p.end === "Present";
-                return (
-                  <li
-                    key={i}
-                    className={cn(
-                      "relative flex items-center gap-2.5 md:flex-row-reverse font-mono text-xs",
-                      active ? "text-foreground" : "text-muted-foreground"
-                    )}
-                  >
-                    <span className="relative flex size-2 shrink-0">
-                      {active && (
-                        <span className="absolute inset-0 rounded-full bg-emerald-500/60 motion-safe:animate-ping" />
-                      )}
-                      <span
-                        className={cn(
-                          "relative size-2 rounded-full",
-                          active
-                            ? "bg-emerald-500"
-                            : "border border-muted-foreground/50 bg-card"
-                        )}
-                      />
-                    </span>
-                    {p.start} - {p.end}
-                  </li>
-                );
-              })}
-            </ol>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <ul className="list-disc list-outside ml-4 space-y-2 text-base text-muted-foreground leading-relaxed">
-            {experience.description.map((point, i) => (
-              <li key={i}>{point}</li>
-            ))}
-          </ul>
-
-          <div className="flex flex-wrap gap-2">
-            {experience.skills.map((skillName) => {
-              const skill = SKILLS[skillName as SkillNames];
-              return (
-                <Badge
-                  key={skillName}
-                  variant="outline"
-                  className="gap-1.5 text-xs font-normal text-muted-foreground bg-secondary/30 border-transparent"
-                >
-                  {/* mono until card hover -> less noise across 10+ logos */}
-                  <img
-                    src={skill.icon}
-                    alt=""
-                    className="w-3.5 h-3.5 object-contain grayscale opacity-60 transition duration-300 group-hover:grayscale-0 group-hover:opacity-100"
-                  />
-                  {skill.label}
-                </Badge>
-              );
-            })}
-          </div>
-        </CardContent>
-      </Card>
-    </motion.div>
-  );
-};
-
-export default ExperienceSection;
+export default function ExperienceSection() {
+  const { vi } = usePreferences();
+  return <section id="experience" className="panel relative py-24">
+    <div className="wrap">
+      <h2 className="display">{vi ? "Học vấn & kinh nghiệm" : "Education & experience"}</h2>
+      <div className="relative mt-9 grid gap-5 md:grid-cols-2">
+        {EXPERIENCE.map((entry,i) => {
+          const Icon = i ? BriefcaseBusiness : GraduationCap;
+          return <article key={entry.company} className="surface p-6 md:p-8">
+            <div className="eyebrow"><Icon size={20}/>{i ? "Teracom" : "VNU-UET"}{!i && <span className="ml-auto text-xs tracking-normal">2025 – {vi ? "nay" : "Present"}</span>}</div>
+            <h3 className="text-xl font-bold">{vi ? i ? "Phát triển phần mềm" : "Kỹ thuật Robot" : entry.title}</h3>
+            <p className="mt-2 text-sm">{vi && !i ? "Trường Đại học Công nghệ, ĐHQGHN" : entry.company}</p>
+            <p className="mt-4 leading-7 text-muted-foreground">{vi ? i ? "Tham gia phát triển, kiểm thử và bảo trì tính năng phần mềm với TypeScript, Node.js và PostgreSQL." : "Sinh viên ngành Kỹ thuật Robot tại Hà Nội. Mình quan tâm đến AI ứng dụng và phần mềm điều khiển hệ thống vật lý." : entry.description[0]}</p>
+          </article>;
+        })}
+      </div>
+      <Writing/>
+    </div>
+  </section>;
+}

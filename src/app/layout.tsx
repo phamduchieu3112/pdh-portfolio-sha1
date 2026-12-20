@@ -11,14 +11,14 @@ import { GoogleAnalytics } from "@next/third-parties/google";
 /* Body/base font — Space Grotesk, bound to --font-sans (applied as `font-sans`
  * on <html>). Everything that isn't a heading inherits this. */
 const spaceGroteskSans = Space_Grotesk({
-  subsets: ["latin"],
+  subsets: ["latin", "vietnamese"],
   variable: "--font-sans",
   display: "swap",
 });
 
 /* Heading font — Unbounded, bound to --font-display and applied to h1–h6. */
 const unbounded = Unbounded({
-  subsets: ["latin"],
+  subsets: ["latin", "vietnamese"],
   variable: "--font-display",
   display: "swap",
 });

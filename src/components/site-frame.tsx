@@ -24,9 +24,9 @@ export default function SiteFrame({
 
   return (
     <>
-      <Header githubStars={githubStars} />
+      <Header />
       {children}
-      <Footer />
+      <Footer githubStars={githubStars} />
       <AppOverlays />
     </>
   );

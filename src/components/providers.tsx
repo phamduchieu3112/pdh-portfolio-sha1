@@ -1,5 +1,5 @@
 import SocketContextProvider from "@/contexts/socketio";
-import Preloader from "./preloader";
+import { Preferences } from "./preferences";
 import { ThemeProvider } from "./theme-provider";
 import { Toaster } from "./ui/toaster";
 
@@ -15,7 +15,7 @@ export const Providers = ({ children }: { children: React.ReactNode }) => {
     disableTransitionOnChange
   >
     <MotionPreferences>
-      <Preloader>
+      <Preferences>
         <SocketContextProvider>
           <GameContextProvider>
             <TooltipProvider>
@@ -24,7 +24,7 @@ export const Providers = ({ children }: { children: React.ReactNode }) => {
           </GameContextProvider>
           <Toaster />
         </SocketContextProvider>
-      </Preloader>
+      </Preferences>
     </MotionPreferences>
   </ThemeProvider>;
 };

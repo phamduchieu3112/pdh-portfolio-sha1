@@ -1,8 +1,8 @@
 const config = {
-  title: "Pham Duc Hieu | AI / Software Engineer",
+  title: "Pham Duc Hieu | AI & Software Engineer",
   description: {
-    long: "Portfolio of Pham Duc Hieu, AI / Software Engineer and Robotics Engineering student at VNU-UET.",
-    short: "Portfolio of Pham Duc Hieu, AI / Software Engineer and Robotics Engineering student at VNU-UET.",
+    long: "Portfolio of Pham Duc Hieu, AI & Software Engineer and Robotics Engineering student at VNU-UET.",
+    short: "Portfolio of Pham Duc Hieu, AI & Software Engineer and Robotics Engineering student at VNU-UET.",
   },
   keywords: [
     "Pham Duc Hieu",
@@ -31,8 +31,8 @@ const config = {
     "Python",
   ],
   author: "Pham Duc Hieu",
-  tagline: "AI / Software Engineer",
-  email: "phamduchieu3112@gmail.com",
+  tagline: "AI & Software Engineer",
+  email: "phamduchieu.robotics@gmail.com",
   site: "https://www.phamduchieu.site",
   githubUsername: "phamduchieu3112",
   githubRepo: "pdh-portfolio-sha1",

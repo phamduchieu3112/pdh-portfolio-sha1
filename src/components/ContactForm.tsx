@@ -1,175 +1,70 @@
 "use client";
-import { ChevronRight, Loader2 } from "lucide-react";
-import React from "react";
-import { Label } from "./ui/label";
-import { Input } from "./ui/ace-input";
-import { Textarea } from "./ui/ace-textarea";
-import { cn } from "@/lib/utils";
-import { useToast } from "./ui/use-toast";
-import { Button } from "./ui/button";
-import { useRouter } from "next/navigation";
+
+import { useState, type FormEvent } from "react";
+import { ArrowUpRight, CheckCircle2 } from "lucide-react";
 import { z } from "zod";
+import { config } from "@/data/config";
+import { usePreferences } from "./preferences";
 
-const formSchema = z.object({
-  fullName: z.string().trim().min(2, "Full name must be at least 2 characters"),
-  email: z.string().trim().email("Please enter a valid email address"),
-  message: z.string().trim().min(10, "Message must be at least 10 characters"),
-});
+type Field = "fullName" | "email" | "message";
 
-type FieldErrors = Partial<Record<keyof z.infer<typeof formSchema>, string>>;
-
-const ContactForm = () => {
-  const [fullName, setFullName] = React.useState("");
-  const [email, setEmail] = React.useState("");
-  const [message, setMessage] = React.useState("");
-  const [loading, setLoading] = React.useState(false);
-  const [errors, setErrors] = React.useState<FieldErrors>({});
-  const [submitError, setSubmitError] = React.useState("");
-
-  const { toast } = useToast();
-  const router = useRouter();
-
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (loading) return;
-    setErrors({});
-    setSubmitError("");
-
-    const result = formSchema.safeParse({ fullName, email, message });
+export default function ContactForm() {
+  const { vi } = usePreferences();
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [errors, setErrors] = useState<Partial<Record<Field,boolean>>>({});
+  const fields = {
+    fullName: [vi ? "Họ tên" : "Full name", vi ? "Tên của bạn" : "Your name", vi ? "Nhập ít nhất 2 ký tự." : "Enter at least 2 characters."],
+    email: ["Email", "you@example.com", vi ? "Kiểm tra lại email." : "Enter a valid email."],
+    message: [vi ? "Lời nhắn" : "Message", vi ? "Bạn muốn trao đổi điều gì?" : "Tell me about your project", vi ? "Nhập ít nhất 10 ký tự." : "Enter at least 10 characters."],
+  };
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (status === "sending") return;
+    const form = event.currentTarget;
+    const data = Object.fromEntries(new FormData(form));
+    const result = z.object({ fullName: z.string().trim().min(2), email: z.string().trim().email(), message: z.string().trim().min(10) }).safeParse(data);
     if (!result.success) {
-      const fieldErrors: FieldErrors = {};
-      result.error.issues.forEach((issue) => {
-        const field = issue.path[0] as keyof FieldErrors;
-        if (!fieldErrors[field]) fieldErrors[field] = issue.message;
-      });
-      setErrors(fieldErrors);
+      setErrors(Object.fromEntries(result.error.issues.map(issue => [issue.path[0], true])));
+      form.querySelector<HTMLElement>('[name="' + result.error.issues[0].path[0] + '"]')?.focus();
       return;
     }
-
-    setLoading(true);
+    setStatus("sending");
     try {
-      const res = await fetch("/api/send", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(result.data),
-      });
-      if (!res.ok) {
-        const data: unknown = await res.json().catch(() => null);
-        const apiError = data && typeof data === "object" && "error" in data ? data.error : null;
-        setSubmitError(
-          typeof apiError === "string" && apiError.trim()
-            ? apiError
-            : "Unable to send your message. Please try again.",
-        );
-        return;
-      }
-      toast({
-        title: "Thank you!",
-        description: "I'll get back to you as soon as possible.",
-        variant: "default",
-        className: cn("top-0 mx-auto flex fixed md:top-4 md:right-4"),
-      });
-      setFullName("");
-      setEmail("");
-      setMessage("");
-      const timer = setTimeout(() => {
-        router.push("/");
-        clearTimeout(timer);
-      }, 1000);
-    } catch {
-      setSubmitError("Couldn't reach the contact form. Check your connection and try again.");
-    } finally {
-      setLoading(false);
-    }
-  };
-  return (
-    <form className="min-w-7xl mx-auto sm:mt-4" onSubmit={handleSubmit} aria-busy={loading} noValidate>
-      <div className="flex flex-col md:flex-row space-y-2 md:space-y-0 md:space-x-2 mb-4">
-        <LabelInputContainer>
-          <Label htmlFor="fullname">Full name</Label>
-          <Input
-            id="fullname"
-            placeholder="Your Name"
-            type="text"
-            value={fullName}
-            aria-invalid={Boolean(errors.fullName)}
-            aria-describedby={errors.fullName ? "contact-name-error" : undefined}
-            onChange={(e) => { setFullName(e.target.value); setErrors((p) => ({ ...p, fullName: undefined })); }}
-          />
-          {errors.fullName && <p id="contact-name-error" role="alert" className="text-sm text-destructive">{errors.fullName}</p>}
-        </LabelInputContainer>
-        <LabelInputContainer className="mb-4">
-          <Label htmlFor="email">Email Address</Label>
-          <Input
-            id="email"
-            placeholder="you@example.com"
-            type="email"
-            value={email}
-            aria-invalid={Boolean(errors.email)}
-            aria-describedby={errors.email ? "contact-email-error" : undefined}
-            onChange={(e) => { setEmail(e.target.value); setErrors((p) => ({ ...p, email: undefined })); }}
-          />
-          {errors.email && <p id="contact-email-error" role="alert" className="text-sm text-destructive">{errors.email}</p>}
-        </LabelInputContainer>
-      </div>
-      <div className="grid w-full gap-1.5 mb-4">
-        <Label htmlFor="content">Your Message</Label>
-        <Textarea
-          placeholder="Tell me about your project"
-          id="content"
-          value={message}
-          aria-invalid={Boolean(errors.message)}
-          aria-describedby={errors.message ? "contact-message-error" : undefined}
-          onChange={(e) => { setMessage(e.target.value); setErrors((p) => ({ ...p, message: undefined })); }}
-        />
-        {errors.message && <p id="contact-message-error" role="alert" className="text-sm text-destructive">{errors.message}</p>}
-        <p className="text-sm text-muted-foreground">
-          I&apos;ll never share your data with anyone else. Pinky promise!
-        </p>
-      </div>
-      {submitError && <p role="alert" className="mb-4 text-sm text-destructive">{submitError}</p>}
-      <Button
-        disabled={loading}
-        className="bg-gradient-to-br relative group/btn from-black dark:from-zinc-900 dark:to-zinc-900 to-neutral-600 block dark:bg-zinc-800 w-full text-white rounded-md h-10 font-medium shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:shadow-[0px_1px_0px_0px_var(--zinc-800)_inset,0px_-1px_0px_0px_var(--zinc-800)_inset]"
-        type="submit"
-      >
-        {loading ? (
-          <div className="flex items-center justify-center">
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            <p>Please wait</p>
-          </div>
-        ) : (
-          <div className="flex items-center justify-center">
-            Send Message <ChevronRight className="w-4 h-4 ml-4" />
-          </div>
-        )}
-        <BottomGradient />
-      </Button>
-    </form>
-  );
-};
-
-export default ContactForm;
-
-const LabelInputContainer = ({
-  children,
-  className,
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) => {
-  return (
-    <div className={cn("flex flex-col space-y-2 w-full", className)}>
-      {children}
+      const res = await fetch("/api/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(result.data) });
+      if (!res.ok) throw new Error();
+      form.reset();
+      setStatus("sent");
+    } catch { setStatus("error"); }
+  }
+  function field(name: Field) {
+    const [label, placeholder, error] = fields[name];
+    const props = {
+      name, id: name, placeholder, required: true,
+      "aria-invalid": !!errors[name], "aria-describedby": errors[name] ? name + "-error" : undefined,
+      className: "mt-2 block w-full rounded-xl border border-foreground/15 bg-background/70 px-4 py-3 text-base text-foreground outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/25",
+      onChange: () => {
+        if (errors[name]) setErrors(prev => ({...prev, [name]: false}));
+        if (status !== "idle") setStatus("idle");
+      },
+    };
+    return <div className="min-w-0 text-sm">
+      <label htmlFor={name}>{label}</label>
+      {name === "message" ? <textarea {...props} rows={5} maxLength={5000}/> :
+        <input {...props} type={name === "email" ? "email" : "text"} autoComplete={name === "email" ? "email" : "name"} maxLength={name === "email" ? 254 : 120}/>}
+      {errors[name] && <p role="alert" id={name + "-error"} className="mt-1 text-red-600 dark:text-red-300">{error}</p>}
+    </div>;
+  }
+  return <form onSubmit={submit} noValidate aria-busy={status === "sending"}>
+    <fieldset disabled={status === "sending"} className="min-w-0 space-y-5">
+      <div className="grid gap-4 sm:grid-cols-2">{field("fullName")}{field("email")}</div>
+      {field("message")}
+      <button className="action primary w-full disabled:opacity-60" type="submit">
+        {status === "sending" ? (vi ? "Đang gửi…" : "Sending…") : vi ? "Gửi tin nhắn" : "Send message"}<ArrowUpRight size={17}/>
+      </button>
+    </fieldset>
+    <div role="status" className="text-sm">
+      {status === "sent" && <p className="mt-4 flex items-center gap-2"><CheckCircle2 size={18}/>{vi ? "Đã gửi lời nhắn. Cảm ơn bạn!" : "Message sent. Thank you!"}</p>}
+      {status === "error" && <p className="mt-4">{vi ? "Chưa gửi được. Hãy thử lại hoặc " : "Couldn’t send. Try again or "}<a className="underline" href={"mailto:" + config.email}>{vi ? "gửi email trực tiếp." : "email me directly."}</a></p>}
     </div>
-  );
-};
-
-const BottomGradient = () => {
-  return (
-    <>
-      <span className="group-hover/btn:opacity-100 block transition duration-500 opacity-0 absolute h-px w-full -bottom-px inset-x-0 bg-gradient-to-r from-transparent via-brand to-transparent" />
-      <span className="group-hover/btn:opacity-100 blur-sm block transition duration-500 opacity-0 absolute h-px w-1/2 mx-auto -bottom-px inset-x-10 bg-gradient-to-r from-transparent orange-400 to-transparent" />
-    </>
-  );
-};
+  </form>;
+}

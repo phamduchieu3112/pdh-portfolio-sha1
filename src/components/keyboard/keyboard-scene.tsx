@@ -4,7 +4,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProper
 import { ChibiScene, type ChibiSceneApi, type ScenePointerEvent, type RuntimeEvent } from "@chibi3d/runtime";
 import { SKILLS } from "@/data/constants";
 import { setSceneStatus } from "@/lib/scene-health";
-import { usePreloader } from "../preloader";
+import { usePreferences } from "../preferences";
 import { createKeyboardScene, resolveKeyboardAsset, type KeyboardKey, type KeyboardSkill } from "./scene";
 import { createKeyInput, isTypingTarget } from "./input";
 import { createKeyboardMotion, type KeyboardSection } from "./motion";
@@ -23,7 +23,7 @@ const SCENE_STYLE: CSSProperties = {
 };
 
 export default function KeyboardScene({ maxDpr }: { maxDpr: number }) {
-  const { isLoading, bypassLoading } = usePreloader();
+  const { sound, setSkill } = usePreferences();
   const api = useRef<ChibiSceneApi>(null);
   const failed = useRef(false);
   const motion = useRef<ReturnType<typeof createKeyboardMotion> | null>(null);
@@ -33,10 +33,8 @@ export default function KeyboardScene({ maxDpr }: { maxDpr: number }) {
   const [section, setSection] = useState<KeyboardSection>("hero");
   const [selected, setSelected] = useState<KeyboardSkill | null>(null);
   const playSound = useKeyboardSounds();
-  const scene = useMemo(() => createKeyboardScene(Object.values(SKILLS).map((skill) => ({
-    ...skill, icon: skill.keyboardIcon ?? skill.icon,
-  }))), []);
-  const { settings: graphics, markActive } = useAdaptiveGraphics(ready && !isLoading);
+  const scene = useMemo(() => createKeyboardScene(SKILLS), []);
+  const { settings: graphics, markActive } = useAdaptiveGraphics(ready);
   const { shadows, softShadows, ao, bloom, lighting } = graphics;
   const environment = useMemo(() => ({
     ...scene.document.environment,
@@ -76,7 +74,7 @@ export default function KeyboardScene({ maxDpr }: { maxDpr: number }) {
     });
     heldKeys.current = heldKeys.current.filter((held) => held !== key);
     if (pressed) {
-      if (ready && !isLoading && !document.hidden) recordPress(key.skill.name);
+      if (ready && !document.hidden) recordPress(key.skill.name);
       heldKeys.current.push(key);
     }
     // latest still-held key wins; none held -> back to default prompt
@@ -88,8 +86,9 @@ export default function KeyboardScene({ maxDpr }: { maxDpr: number }) {
     }
     visibleLabel.current = shown?.labelId ?? null;
     setSelected(shown?.skill ?? null);
-    playSound(pressed);
-  }), [input, scene, playSound, markActive, ready, isLoading, recordPress]);
+    if (pressed) setSkill(key.skill.name);
+    if (sound) playSound(pressed);
+  }), [input, scene, playSound, markActive, ready, sound, setSkill, recordPress]);
 
   const onPointerEvent = useCallback((event: ScenePointerEvent) => {
     const pointer = `pointer:${event.pointerId}`;
@@ -107,14 +106,12 @@ export default function KeyboardScene({ maxDpr }: { maxDpr: number }) {
     if (failed.current) return;
     setLoadVersion((version) => version + 1);
     setSceneStatus("ready");
-    bypassLoading();
-  }, [bypassLoading]);
+  }, []);
   const onError = useCallback((error: Error) => {
     failed.current = true;
     console.warn("Keyboard scene unavailable", error);
     setSceneStatus("failed");
-    bypassLoading();
-  }, [bypassLoading]);
+  }, []);
   const onEvent = useCallback((event: RuntimeEvent) => {
     if (event.type === "contextLost") onError(new Error("WebGL context lost"));
   }, [onError]);
@@ -124,8 +121,6 @@ export default function KeyboardScene({ maxDpr }: { maxDpr: number }) {
     const controller = createKeyboardMotion(api.current, scene, (next) => {
       setSection(next);
       input.releaseAll();
-      const hash = next === "hero" ? "" : `#${next}`;
-      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search + hash);
     }, markActive);
     motion.current = controller;
     return () => { controller.dispose(); motion.current = null; };
@@ -135,8 +130,8 @@ export default function KeyboardScene({ maxDpr }: { maxDpr: number }) {
   }, [available, ready, loadVersion, scene, input, markActive]);
   // Rebind after each runtime load, once the replacement scene's nodes are mounted.
   useEffect(() => {
-    if (ready && !isLoading) motion.current?.reveal();
-  }, [ready, loadVersion, isLoading, scene, input]);
+    if (ready) motion.current?.reveal();
+  }, [ready, loadVersion, scene, input]);
 
   useEffect(() => {
     if (!ready) return;
@@ -149,7 +144,7 @@ export default function KeyboardScene({ maxDpr }: { maxDpr: number }) {
 
   useEffect(() => {
     const down = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.repeat || event.ctrlKey || event.metaKey || event.altKey || isTypingTarget(event.target)) return;
+      if (document.querySelector('[role="dialog"]') || event.defaultPrevented || event.repeat || event.ctrlKey || event.metaKey || event.altKey || isTypingTarget(event.target)) return;
       const key = input.shortcuts.get(event.code);
       if (key) input.press(`key:${event.code}`, key.nodeId);
     };
@@ -171,6 +166,7 @@ export default function KeyboardScene({ maxDpr }: { maxDpr: number }) {
 
   return (
     <>
+      <div data-scene={section}>
       <SceneCanvas
         document={scene.document}
         environment={environment}
@@ -187,6 +183,7 @@ export default function KeyboardScene({ maxDpr }: { maxDpr: number }) {
         onError={onError}
         onEvent={onEvent}
       />
+      </div>
       {section === "skills" && ready && (
         <>
           <p className="sr-only">{available ? `${total.toLocaleString("en-US")} keyboard presses by all visitors` : "Shared keyboard count unavailable"}</p>

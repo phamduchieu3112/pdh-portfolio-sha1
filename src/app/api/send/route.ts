@@ -19,9 +19,9 @@ function isRateLimited(ip: string): boolean {
 }
 
 const Email = z.object({
-  fullName: z.string().trim().min(2, "Full name must be at least 2 characters."),
-  email: z.string().trim().email("Please enter a valid email address."),
-  message: z.string().trim().min(10, "Message must be at least 10 characters."),
+  fullName: z.string().trim().max(120).min(2, "Full name must be at least 2 characters."),
+  email: z.string().trim().max(254).email("Please enter a valid email address."),
+  message: z.string().trim().max(5000).min(10, "Message must be at least 10 characters."),
 });
 export async function POST(req: Request) {
   try {

@@ -2,7 +2,7 @@
 
 import React, { useEffect } from "react";
 import dynamic from "next/dynamic";
-import { usePreloader } from "./preloader";
+
 import { usePerfProfile } from "@/hooks/use-perf-profile";
 import { setSceneStatus, useSceneStatus } from "@/lib/scene-health";
 
@@ -29,7 +29,6 @@ class SceneErrorBoundary extends React.Component<
 
 function SceneSession({ maxDpr }: { maxDpr: number }) {
   const status = useSceneStatus();
-  const { bypassLoading } = usePreloader();
 
   useEffect(() => {
     let context: WebGLRenderingContext | WebGL2RenderingContext | null = null;
@@ -47,10 +46,6 @@ function SceneSession({ maxDpr }: { maxDpr: number }) {
     setSceneStatus("loading");
     return () => setSceneStatus("idle");
   }, []);
-
-  useEffect(() => {
-    if (status === "failed") bypassLoading();
-  }, [status, bypassLoading]);
 
   // A ready scene must not be failed by its loading deadline.
   useEffect(() => {

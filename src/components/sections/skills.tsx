@@ -1,82 +1,39 @@
 "use client";
 
-import { useEffect, type CSSProperties } from "react";
+import Link from "next/link";
+import { useEffect } from "react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import SectionWrapper from "../ui/section-wrapper";
-import { SectionHeader } from "./section-header";
-import { SKILLS } from "@/data/constants";
-import { usePerfProfile } from "@/hooks/use-perf-profile";
-import { cn } from "@/lib/utils";
 import { useSceneStatus } from "@/lib/scene-health";
+import { SKILLS } from "@/data/constants";
+import projects from "@/data/projects";
+import { usePreferences } from "../preferences";
+import { ArrowUpRight } from "lucide-react";
 
-/**
- * Skills are visible HTML until the keyboard scene is ready, and remain
- * available to assistive technology while the 3D keyboard is displayed.
- * Reduced motion, unavailable WebGL and scene failures keep the grid visible.
- */
-const SkillsSection = () => {
-  const { disable3D, ready } = usePerfProfile();
-  const sceneStatus = useSceneStatus();
-  const showGrid = !ready || disable3D || sceneStatus !== "ready";
-
+export default function SkillsSection() {
+  const { vi, skill, setSkill } = usePreferences();
+  const ready = useSceneStatus() === "ready";
+  const selected = SKILLS.find(key => key.name === skill) ?? SKILLS[0];
+  const match = skill === "mcp" ? "Model Context Protocol" : selected.label;
+  const related = projects.filter(p => [...p.skills.frontend, ...p.skills.backend].some(s => s.title.startsWith(match)));
   useEffect(() => {
-    const frame = requestAnimationFrame(() => ScrollTrigger.refresh());
-    return () => cancelAnimationFrame(frame);
-  }, [showGrid]);
-
-  return (
-    <SectionWrapper
-      id="skills"
-      className={showGrid
-        ? "flex w-full min-h-screen flex-col justify-center py-24"
-        : "w-full h-screen md:h-[150dvh] pointer-events-none"}
-    >
-      <SectionHeader
-        id="skills"
-        title="Tech Stack"
-        desc={showGrid ? "Tools I build with" : "(hint: press a key)"}
-        className={showGrid ? "static mb-14" : undefined}
-      />
-      <ul className={showGrid ? "mx-auto grid w-full max-w-5xl grid-cols-2 gap-3 px-4 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5" : "sr-only"}>
-        {Object.values(SKILLS).map((skill) => (
-          <li
-            key={skill.name}
-            style={{ "--skill": skill.color } as CSSProperties}
-            className={cn(
-              // the section sits inside `.canvas-overlay-mode` (pointer-events
-              // disabled so the 3D canvas can be clicked through); re-enable on
-              // the whole card so hover isn't limited to the icon/label.
-              "pointer-events-auto",
-              "group relative flex flex-col items-center justify-center gap-3 overflow-hidden rounded-2xl p-5",
-              "border border-border/60 bg-secondary/20 backdrop-blur-sm",
-              "transition-[transform,border-color,background-color,box-shadow] duration-300",
-              "hover:-translate-y-1 hover:border-[var(--skill)] hover:bg-secondary/40",
-              "hover:shadow-[0_10px_40px_-12px_var(--skill)]"
-            )}
-          >
-            {/* per-skill colored glow */}
-            <span
-              aria-hidden
-              style={{ background: "var(--skill)" }}
-              className="pointer-events-none absolute -top-6 h-16 w-16 rounded-full opacity-25 blur-2xl transition-opacity duration-300 group-hover:opacity-70"
-            />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={skill.icon}
-              alt={skill.label}
-              width={44}
-              height={44}
-              loading="lazy"
-              className="relative size-9 object-contain drop-shadow-sm transition-transform duration-300 group-hover:scale-110 md:size-11"
-            />
-            <span className="relative text-center text-xs font-medium text-foreground/80 transition-colors group-hover:text-foreground md:text-sm">
-              {skill.label}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </SectionWrapper>
-  );
-};
-
-export default SkillsSection;
+    const id = requestAnimationFrame(() => ScrollTrigger.refresh());
+    return () => cancelAnimationFrame(id);
+  }, [ready, vi]);
+  return <section id="skills" className="relative">
+    <div className="wrap pb-14 pt-24">
+      <h2 className="display text-center">{vi ? "Công nghệ" : "Tech stack"}</h2>
+      <p className="mt-3 text-center text-sm text-muted-foreground">{vi ? "Chọn một phím để xem dự án liên quan." : "Select a key to see where I use it."}</p>
+      {ready && <div className="h-[max(21rem,59svh)]" />}
+      <div className={ready ? "sr-only focus-within:not-sr-only focus-within:flex focus-within:flex-wrap" : "mx-auto my-8 grid max-w-4xl grid-cols-3 gap-2 md:grid-cols-6"}>
+        {SKILLS.map(k => <button className="surface flex min-h-16 items-center justify-center gap-2 p-2 text-xs aria-pressed:ring-2 aria-pressed:ring-blue-500 sm:text-sm" key={k.name} aria-pressed={skill === k.name} onClick={() => setSkill(k.name)}>
+          <span className="size-2 shrink-0 rounded-full" style={{background:k.color}}/>{k.label}
+        </button>)}
+      </div>
+      <div className="surface relative mx-auto flex min-h-24 max-w-4xl flex-wrap items-center justify-center gap-3 p-5" aria-live="polite">
+        <strong className="mr-2 text-lg">{selected.label}</strong>
+        {related.map(p => <Link className="action" key={p.id} href={"/projects/" + p.id}>{p.title}<ArrowUpRight size={14}/></Link>)}
+        {!related.length && <span className="text-muted-foreground">{skill === "git" ? (vi ? "Quản lý phiên bản mã nguồn" : "Source control") : (vi ? "Đóng gói môi trường phát triển" : "Containerized development environments")}</span>}
+      </div>
+    </div>
+  </section>;
+}
