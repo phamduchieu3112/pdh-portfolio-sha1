@@ -79,13 +79,13 @@ export function createKeyboardMotion(
     const [centerX, centerY, centerZ] = scene.document.camera.target;
     const scales = {
       hero: mobile ? Math.min(0.87, 0.415 / fit) : window.innerWidth >= 1100 ? 0.88 : 0.78,
-      skills: mobile ? 0.88 : 0.78,
+      skills: 0.78,
       contact: 0.75,
       projects: 0.95,
     };
     const size = fit * scales[section];
     const right = !mobile && section === "hero" ? 2.5 : !mobile && section === "contact" ? 3.8 : 0;
-    const up = mobile && section === "hero" ? -2.48 : section === "contact" ? -0.8 : section === "skills" && !mobile ? -0.55 : 0;
+    const up = mobile && section === "hero" ? -2.48 : section === "contact" ? -0.8 : section === "skills" ? (mobile ? -0.75 : -0.55) : 0;
     return {
       // The placement origin is the keyboard's geometry center, independent of its labels.
       position: {
@@ -113,7 +113,7 @@ export function createKeyboardMotion(
     for (const [value, destination] of [[position, target.position], [rotation, target.rotation], [scale, target.scale]] as const) {
       sectionTweens.push(gsap.to(value, { ...destination, duration: immediate ? 0 : 1, ease: "power1.out", overwrite: true, onUpdate: applyPose }));
     }
-    api.setNodeVisible(scene.labelsId, next === "skills" && window.innerWidth < 768 && document.documentElement.classList.contains("dark") && document.documentElement.lang === "en");
+    api.setNodeVisible(scene.labelsId, false);
     showCounter(next === "skills" && inSkills());
     if (next === "hero" && window.innerWidth >= 768) {
       // The legacy restart() skips the configured 2.5s delay. Keep the live
