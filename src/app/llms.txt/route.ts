@@ -13,7 +13,7 @@ export function GET() {
 
   const experience = EXPERIENCE.flatMap((e) => [
     `### ${e.title}, ${e.company}`,
-    e.periods.map((p) => `${p.start} - ${p.end}`).join(", "),
+    ...e.periods.map((p) => `${p.start} - ${p.end}`),
     "",
     ...e.description.map((d) => `- ${d}`),
     "",

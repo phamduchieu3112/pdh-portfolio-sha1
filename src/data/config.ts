@@ -1,8 +1,8 @@
 const config = {
   title: "Pham Duc Hieu | AI & Software Engineer",
   description: {
-    long: "Portfolio of Pham Duc Hieu, AI & Software Engineer and Robotics Engineering student at VNU-UET.",
-    short: "Portfolio of Pham Duc Hieu, AI & Software Engineer and Robotics Engineering student at VNU-UET.",
+    long: "Explore Pham Duc Hieu’s multilingual keyboard, tutoring planner and on-device AI tools. Robotics Engineering at VNU-UET.",
+    short: "Explore Pham Duc Hieu’s multilingual keyboard, tutoring planner and on-device AI tools. Robotics Engineering at VNU-UET.",
   },
   keywords: [
     "Pham Duc Hieu",

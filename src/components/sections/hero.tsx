@@ -18,9 +18,9 @@ export default function HeroSection() {
         <h1 className="hero-name">{vi ? "Phạm" : "Pham"}<br/><span>{vi ? "Đức Hiếu" : "Duc Hieu"}</span></h1>
         <p className="mt-5 text-lg font-semibold tracking-tight md:text-2xl">{vi ? "Kỹ sư phần mềm & AI" : "AI & Software Engineer"}</p>
         <p className="mt-3 max-w-[28rem] text-balance leading-relaxed text-muted-foreground md:text-lg">
-          {vi ? "Mình học Kỹ thuật Robot tại VNU-UET và phát triển bộ gõ, ứng dụng máy tính và công cụ AI chạy trên thiết bị." : "I build native apps, developer tools and on-device AI while studying Robotics Engineering at VNU-UET."}
+          {vi ? "Từ bộ gõ đa ngôn ngữ đến công cụ dựng phim dùng AI, mình viết phần mềm giải quyết những việc hằng ngày." : "I build software for everyday problems, from multilingual keyboards to video editors with on-device AI."}
         </p>
-        <div className="mt-7 flex flex-wrap gap-3">
+        <div className="hero-actions mt-7 flex flex-wrap gap-3">
           <a href="#projects" className="action primary">{vi ? "Xem dự án" : "Explore projects"}<ArrowUpRight size={17}/></a>
           <a className="action" href="/Pham-Duc-Hieu-CV.pdf" download><Download size={16}/>{vi ? "Tải CV" : "Download CV"}</a>
         </div>

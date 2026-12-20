@@ -24,6 +24,6 @@ export const EXPERIENCE = [
     title: "Software engineering",
     company: "Teracom · Vietnam",
     periods: [],
-    description: ["Contributed to feature development, testing and maintenance using TypeScript, Node.js and PostgreSQL."],
+    description: ["I helped develop, test and maintain software features as part of the engineering team."],
   },
 ];

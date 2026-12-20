@@ -479,7 +479,7 @@ export default async function Image() {
   const displayFont = unboundedBold ? "Unbounded, sans-serif" : "sans-serif";
   const bodyFont = spaceMedium || spaceBold ? "Space Grotesk, sans-serif" : "sans-serif";
   const domain = config.site.replace(/^https?:\/\//, "");
-  const techTags = ["Next.js", "Three.js", "TypeScript", "AI"];
+  const techTags = ["Rust", "TypeScript", "Python", "AI"];
 
   return new ImageResponse(
     (
@@ -563,7 +563,7 @@ export default async function Image() {
                   color: "#7dd3fc",
                 }}
               >
-                INTERACTIVE 3D PORTFOLIO
+                PHAM DUC HIEU  /  PORTFOLIO
               </span>
             </div>
 
@@ -636,7 +636,7 @@ export default async function Image() {
                   lineHeight: 1.4,
                 }}
               >
-                AI Tools · Desktop Apps · Interactive Web Platforms
+                Native apps · On-device AI · Robotics
               </span>
             </div>
 

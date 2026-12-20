@@ -77,9 +77,15 @@ export function createKeyboardMotion(
     const mobile = window.innerWidth < 768;
     const fit = Math.min(1, window.innerWidth / window.innerHeight * 1.05);
     const [centerX, centerY, centerZ] = scene.document.camera.target;
-    const size = fit * (section === "hero" ? (mobile ? Math.min(0.73, 0.36 / fit) : 0.8) : section === "contact" ? 0.75 : section === "skills" ? (mobile ? 0.88 : 1.05) : 0.95);
+    const scales = {
+      hero: mobile ? Math.min(0.87, 0.415 / fit) : window.innerWidth >= 1100 ? 0.88 : 0.78,
+      skills: mobile ? 0.88 : 0.78,
+      contact: 0.75,
+      projects: 0.95,
+    };
+    const size = fit * scales[section];
     const right = !mobile && section === "hero" ? 2.5 : !mobile && section === "contact" ? 3.8 : 0;
-    const up = mobile && section === "hero" ? -2.7 : section === "contact" ? -0.8 : 0;
+    const up = mobile && section === "hero" ? -2.48 : section === "contact" ? -0.8 : section === "skills" && !mobile ? -0.55 : 0;
     return {
       // The placement origin is the keyboard's geometry center, independent of its labels.
       position: {
@@ -107,9 +113,9 @@ export function createKeyboardMotion(
     for (const [value, destination] of [[position, target.position], [rotation, target.rotation], [scale, target.scale]] as const) {
       sectionTweens.push(gsap.to(value, { ...destination, duration: immediate ? 0 : 1, ease: "power1.out", overwrite: true, onUpdate: applyPose }));
     }
-    api.setNodeVisible(scene.labelsId, next === "skills" && document.documentElement.classList.contains("dark") && document.documentElement.lang === "en");
+    api.setNodeVisible(scene.labelsId, next === "skills" && window.innerWidth < 768 && document.documentElement.classList.contains("dark") && document.documentElement.lang === "en");
     showCounter(next === "skills" && inSkills());
-    if (next === "hero") {
+    if (next === "hero" && window.innerWidth >= 768) {
       // The legacy restart() skips the configured 2.5s delay. Keep the live
       // rotation so leaving a partially completed spin never snaps to zero.
       loops.push(gsap.to(rotation, { y: Math.PI * 2 + rotation.y, duration: 10,
@@ -164,11 +170,22 @@ export function createKeyboardMotion(
     }));
     onVisibility();
   };
+  let visible = true;
   const onVisibility = () => {
-    const hidden = document.hidden;
+    const hidden = document.hidden || !visible;
     api.setPaused(hidden);
     [...loops, ...sectionTweens, ...revealTweens, ...pending, ...keyTweens].forEach((t) => t.paused(hidden));
   };
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) onscreen.add(entry.target);
+      else onscreen.delete(entry.target);
+    }
+    visible = onscreen.size > 0;
+    onVisibility();
+  }, { rootMargin: "120px" });
+  const onscreen = new Set<Element>();
+  document.querySelectorAll("#hero, #skills").forEach(el => observer.observe(el));
   const syncSection = () => {
     let next: KeyboardSection = "hero";
     for (const { id, threshold } of SCROLL_SECTIONS) {
@@ -206,25 +223,26 @@ export function createKeyboardMotion(
       applySection(syncSection(), true);
       revealScale.value = 0.001;
       setTransform(scene.revealId, { scale: [0.001, 0.001, 0.001] });
-      revealTweens.push(gsap.to(revealScale, { value: 1, duration: 1.5, ease: "elastic.out(1,0.6)",
+      revealTweens.push(gsap.to(revealScale, { value: 1, duration: 0.7, ease: "power3.out",
         onUpdate: () => { setTransform(scene.revealId, { scale: [revealScale.value, revealScale.value, revealScale.value] }); },
       }));
       if (section !== "contact") scene.keys.forEach((key, index) => {
         const offset = keyRevealOffsets[index];
-        // Original reveal: 900ms wait, 70ms per key, then a 100ms hold before dropping.
+        // Keep the full sequence under one second on the first visit.
         offset.y = (200 - 50) / 296.741333;
         api.setNodeVisible(key.motionId, false);
         applyKey(index);
-        revealTweens.push(gsap.delayedCall(0.9 + index * 0.07, () => {
+        revealTweens.push(gsap.delayedCall(0.08 + index * 0.022, () => {
           api.setNodeVisible(key.motionId, true);
         }));
-        revealTweens.push(gsap.to(offset, { y: 0, delay: 1 + index * 0.07,
-          duration: 0.5, ease: "bounce.out", onUpdate: () => { applyKey(index); } }));
+        revealTweens.push(gsap.to(offset, { y: 0, delay: 0.1 + index * 0.022,
+          duration: 0.32, ease: "power2.out", onUpdate: () => { applyKey(index); } }));
       });
       onVisibility();
     },
     dispose() {
       disposed = true;
+      observer.disconnect();
       kill(loops); kill(sectionTweens); kill(revealTweens); kill(pending); kill(keyTweens);
       triggers.forEach((t) => t.kill());
       window.removeEventListener("resize", resize);

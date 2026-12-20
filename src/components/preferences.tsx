@@ -36,6 +36,16 @@ export function Preferences({ children }: { children: ReactNode }) {
   const [vi, toggleLanguage] = useSetting("portfolio:vi");
   const [sound, toggleSound] = useSetting("portfolio:sound");
   const [skill, setSkill] = useState("rust");
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      try {
+        const requested = sessionStorage.getItem("portfolio:next-skill");
+        if (requested && location.hash === "#skills") setSkill(requested);
+        sessionStorage.removeItem("portfolio:next-skill");
+      } catch { /* Storage is optional. */ }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
   useEffect(() => { document.documentElement.lang = vi ? "vi" : "en"; }, [vi]);
   return <Context.Provider value={{ vi, toggleLanguage, sound, toggleSound, skill, setSkill }}>
     {children}

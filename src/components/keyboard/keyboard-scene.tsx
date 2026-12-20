@@ -23,7 +23,7 @@ const SCENE_STYLE: CSSProperties = {
 };
 
 export default function KeyboardScene({ maxDpr }: { maxDpr: number }) {
-  const { sound, setSkill } = usePreferences();
+  const { sound, skill, setSkill } = usePreferences();
   const api = useRef<ChibiSceneApi>(null);
   const failed = useRef(false);
   const motion = useRef<ReturnType<typeof createKeyboardMotion> | null>(null);
@@ -61,16 +61,20 @@ export default function KeyboardScene({ maxDpr }: { maxDpr: number }) {
   useEffect(() => {
     if (!ready) return;
     for (const key of scene.keys) {
-      api.current?.setMaterial(key.materialId, keyWear(counts[key.skill.name] ?? 0));
+      api.current?.setMaterial(key.materialId, {
+        ...keyWear(counts[key.skill.name] ?? 0),
+        emissive: scene.document.materials[key.materialId].color,
+        emissiveIntensity: section === "skills" && skill === key.skill.name ? 0.55 : 0,
+      });
     }
     markActive();
-  }, [counts, ready, loadVersion, scene, markActive]);
+  }, [counts, ready, loadVersion, scene, markActive, section, skill]);
   useEffect(() => input.subscribe((key, pressed) => {
     markActive();
     api.current?.transitionNodeTo(key.nodeId, pressed ? key.pressedStateId : "base", { duration: 0.1, ease: "easeInOut" });
     api.current?.setMaterial(key.materialId, {
       emissive: scene.document.materials[key.materialId].color,
-      emissiveIntensity: pressed ? 0.7 : 0,
+      emissiveIntensity: pressed ? 0.8 : section === "skills" && skill === key.skill.name ? 0.55 : 0,
     });
     heldKeys.current = heldKeys.current.filter((held) => held !== key);
     if (pressed) {
@@ -88,7 +92,7 @@ export default function KeyboardScene({ maxDpr }: { maxDpr: number }) {
     setSelected(shown?.skill ?? null);
     if (pressed) setSkill(key.skill.name);
     if (sound) playSound(pressed);
-  }), [input, scene, playSound, markActive, ready, sound, setSkill, recordPress]);
+  }), [input, scene, playSound, markActive, ready, sound, setSkill, recordPress, section, skill]);
 
   const onPointerEvent = useCallback((event: ScenePointerEvent) => {
     const pointer = `pointer:${event.pointerId}`;

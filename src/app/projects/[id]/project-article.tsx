@@ -8,6 +8,8 @@ import { ArrowLeft, ArrowUpRight, Github, Check } from "lucide-react";
 import projects from "@/data/projects";
 import { studies, viet } from "@/data/studies";
 import { usePreferences } from "@/components/preferences";
+import { ProjectGallery } from "@/components/project-gallery";
+import { StoreLink } from "@/components/store-link";
 import { ReleaseInfo } from "@/components/activity";
 
 function TuitionExample() {
@@ -42,12 +44,12 @@ export default function ProjectArticle({ id }: { id: string }) {
       <p className="mb-6 mt-6 text-lg leading-8 text-muted-foreground">{vi ? viet[id][1] : p.description}</p>
       <ReleaseInfo id={id}/>
       <div className="flex flex-wrap gap-3">
-        {p.live && <a href={p.live} target="_blank" rel="noopener" className="action primary">{p.live.endsWith("/releases") ? (vi ? "Bản phát hành" : "Releases") : vi ? "Xem website" : "Visit site"}<ArrowUpRight size={17}/></a>}
+        <StoreLink id={id}/>
+        {p.live && <a href={p.live} target="_blank" rel="noopener" className={id === "pdhkey" ? "action" : "action primary"}>{p.live.endsWith("/releases") ? (vi ? "Bản phát hành" : "Releases") : vi ? "Xem website" : "Visit site"}<ArrowUpRight size={17}/></a>}
         {p.github && <a href={p.github} target="_blank" rel="noopener" className="action"><Github size={17}/>GitHub</a>}
-        {!p.live && !p.github && <span className="action">{vi ? "Dự án riêng" : "Private project"}</span>}
+        {!p.live && !p.github && <span className="ink self-center text-sm">{vi ? "Dự án riêng" : "Private project"}</span>}
       </div>
-      <Image unoptimized priority src={id === "pdhkey" ? "/assets/pdhkey-typing.png" : p.src} alt={id === "pdhkey" ? "PDHKey · Kiểu gõ & Phím tắt" : ""}
-        className="my-9 h-auto w-full rounded-2xl border" width={id === "pdhkey" ? 1193 : 720} height={id === "pdhkey" ? 851 : 400}/>
+      <ProjectGallery id={id} title={p.title} cover={p.src}/>
       {note && [note.problem, note.design, note.example].map((text,i) => <section key={i} className="my-9">
         <h2 className="mb-4 text-2xl font-semibold">{(vi ? ["Bài toán","Thiết kế","Ví dụ"] : ["The problem","Design","A worked example"])[i]}</h2>
         <p className="text-lg leading-8 text-foreground/85">{text[lang]}</p>
