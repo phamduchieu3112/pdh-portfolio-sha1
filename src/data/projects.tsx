@@ -22,28 +22,19 @@ const MaskIcon = ({ src, title }: { src: string; title?: string }) => (
 
 export type Skill = {
   title: string;
-  bg: string;
-  fg: string;
-  icon: ReactNode;
+  icon?: ReactNode;
 };
 
 const brand = (title: string, file: string): Skill => ({
   title,
-  bg: "black",
-  fg: "white",
   icon: <MaskIcon src={`/assets/logos/${file}`} title={title} />,
 });
 
-const badge = (title: string, label: string): Skill => ({
-  title,
-  bg: "black",
-  fg: "white",
-  icon: <span className="text-[10px] font-bold">{label}</span>,
-});
+const badge = (title: string): Skill => ({ title });
 
 const PROJECT_SKILLS = {
   ts: brand("TypeScript", "typescript-mono.svg"),
-  mcp: badge("Model Context Protocol", "MCP"),
+  mcp: badge("Model Context Protocol"),
   node: brand("Node.js", "nodedotjs-mono.svg"),
   ffmpeg: brand("FFmpeg", "ffmpeg-mono.svg"),
   next: brand("Next.js", "nextdotjs-mono.svg"),
@@ -51,37 +42,40 @@ const PROJECT_SKILLS = {
   tailwind: brand("Tailwind CSS", "tailwind-css-mono.svg"),
   supabase: brand("Supabase", "supabase-mono.svg"),
   postgres: brand("PostgreSQL", "postgresql-mono.svg"),
-  rust: badge("Rust", "Rs"),
-  slint: badge("Slint", "Slint"),
-  onnx: badge("ONNX Runtime", "ONNX"),
-  egui: badge("egui", "egui"),
-  ratatui: badge("ratatui", "TUI"),
+  rust: badge("Rust"),
+  slint: badge("Slint"),
+  onnx: badge("ONNX Runtime"),
+  capacitor: badge("Capacitor"),
+  egui: badge("egui"),
+  ratatui: badge("ratatui"),
   sqlite: brand("SQLite", "sqlite-mono.svg"),
   python: brand("Python", "python-mono.svg"),
   js: brand("JavaScript", "javascript-mono.svg"),
-  htmlCss: badge("HTML / CSS", "HTML"),
-  katex: badge("KaTeX", "TeX"),
+  htmlCss: badge("HTML / CSS"),
+  katex: badge("KaTeX"),
   redis: brand("Redis", "redis-mono.svg"),
   vercel: brand("Vercel", "vercel-mono.svg"),
   firebase: brand("Firebase Auth & Firestore", "firebase-mono.svg"),
-  maplibre: badge("MapLibre GL JS", "Map"),
+  maplibre: badge("MapLibre GL JS"),
   cloudflare: brand("Cloudflare Workers", "cloudflare-mono.svg"),
-  d1: badge("Cloudflare D1", "D1"),
-  sepay: badge("SePay", "QR"),
-  chrome: badge("Chrome Manifest V3", "MV3"),
-  shadowrocket: badge("Shadowrocket for iOS", "iOS"),
-  sgmodule: badge("Shadowrocket .sgmodule", "SG"),
+  d1: badge("Cloudflare D1"),
+  sepay: badge("SePay"),
+  chrome: badge("Chrome Manifest V3"),
+  shadowrocket: badge("Shadowrocket for iOS"),
+  sgmodule: badge("Shadowrocket .sgmodule"),
   electron: brand("Electron", "electron-mono.svg"),
   vite: brand("Vite", "vite-mono.svg"),
   gsap: brand("GSAP", "gsap-mono.svg"),
   motion: brand("Motion", "motion.svg"),
-  three: badge("Three.js", "3D"),
-  resend: badge("Resend", "Mail"),
+  three: badge("Three.js"),
+  resend: badge("Resend"),
   socketIo: brand("Socket.IO", "socketdotio-mono.svg"),
 };
 
 export type Project = {
   id: string;
+  group: "Desktop" | "Web" | "Extensions";
+  highlight?: string;
   category: string;
   title: string;
   src: string;
@@ -96,7 +90,59 @@ export type Project = {
 
 const projects: Project[] = [
   {
+    id: "pdhkey",
+    group: "Desktop",
+    title: "PDHKey",
+    category: "Multilingual Input Method",
+    highlight: "Type Vietnamese, English, Japanese, Chinese and Korean with one keyboard.",
+    src: "/assets/backgrounds/pdhkey.svg",
+    logo: "/assets/project-logos/pdhkey.png",
+    live: "https://github.com/phamduchieu3112/pdh-key-releases/releases",
+    github: "",
+    description: "PDHKey lets you switch languages while writing and coding. It supports Telex, Simple Telex, VNI and VIQR, and restores English words and code identifiers when Vietnamese accents get in the way. Offline dictionaries handle Japanese and Chinese input.",
+    screenshots: [],
+    skills: {
+      frontend: [PROJECT_SKILLS.egui],
+      backend: [PROJECT_SKILLS.rust],
+    },
+  },
+  {
+    id: "personal-tutor",
+    group: "Web",
+    title: "Personal Tutor",
+    category: "Tutoring Planner · Web & Android",
+    highlight: "Plan lessons, track attendance and calculate monthly tuition, even offline.",
+    src: "/assets/backgrounds/personal-tutor.svg",
+    logo: "/assets/project-logos/personal-tutor.png",
+    live: "",
+    github: "",
+    description: "Personal Tutor puts university classes, private lessons and personal plans on one calendar. Checking in a lesson updates the monthly tuition total. At the end of the month, the app prepares a payment summary and a VietQR code to share with parents. It works offline with optional Supabase sync.",
+    screenshots: [],
+    skills: {
+      frontend: [PROJECT_SKILLS.react, PROJECT_SKILLS.ts, PROJECT_SKILLS.capacitor, PROJECT_SKILLS.tailwind],
+      backend: [PROJECT_SKILLS.supabase],
+    },
+  },
+  {
+    id: "gia-lo",
+    group: "Desktop",
+    title: "Gia Lô",
+    category: "Desktop & Terminal Client",
+    highlight: "Search Zalo chats offline and schedule messages from a desktop or terminal.",
+    src: "/assets/backgrounds/gia-lo.svg",
+    logo: "/assets/project-logos/gia-lo.png",
+    live: "https://github.com/phamduchieu3112/hz/releases",
+    github: "https://github.com/phamduchieu3112/hz",
+    description: "Gia Lô is a native Rust client for Zalo. Its desktop and terminal interfaces share a searchable SQLite history for each account. You can preview PDFs and SVGs in a conversation, print images and automate messaging through a local REST API or MCP server.",
+    screenshots: [],
+    skills: {
+      frontend: [PROJECT_SKILLS.egui, PROJECT_SKILLS.ratatui],
+      backend: [PROJECT_SKILLS.rust, PROJECT_SKILLS.sqlite, PROJECT_SKILLS.mcp, PROJECT_SKILLS.ffmpeg],
+    },
+  },
+  {
     id: "pdh-cut",
+    group: "Desktop",
     title: "PDH Cut",
     category: "Cross-Platform Video Editor",
     src: "/assets/backgrounds/pdh-cut.jpg",
@@ -112,6 +158,7 @@ const projects: Project[] = [
   },
   {
     id: "matchmate",
+    group: "Web",
     title: "MatchMate",
     category: "Sports Club Booking",
     src: "/assets/backgrounds/matchmate.jpg",
@@ -126,22 +173,8 @@ const projects: Project[] = [
     },
   },
   {
-    id: "hz",
-    title: "Hz (Hiếu's Zalo)",
-    category: "Desktop & Terminal Client",
-    src: "/assets/backgrounds/hz.jpg",
-    logo: "/assets/project-logos/hz.png",
-    live: "https://github.com/phamduchieu3112/hz/releases",
-    github: "https://github.com/phamduchieu3112/hz",
-    description: "Native Rust client for Zalo with an egui desktop interface, a ratatui terminal interface, and per-account SQLite history with offline search. Its local REST API and MCP server support automation alongside scheduled messages, auto-replies, and a Telegram bridge.",
-    screenshots: [],
-    skills: {
-      frontend: [PROJECT_SKILLS.rust, PROJECT_SKILLS.egui, PROJECT_SKILLS.ratatui],
-      backend: [PROJECT_SKILLS.sqlite, PROJECT_SKILLS.mcp, PROJECT_SKILLS.ffmpeg],
-    },
-  },
-  {
     id: "ai-tutor",
+    group: "Web",
     title: "AI Tutor",
     category: "AI Learning Platform",
     src: "/assets/backgrounds/ai-tutor.jpg",
@@ -157,6 +190,7 @@ const projects: Project[] = [
   },
   {
     id: "vocab-studio",
+    group: "Web",
     title: "Minimalist Vocab Studio",
     category: "Vocabulary Learning Studio",
     src: "/assets/backgrounds/vocab-studio.jpg",
@@ -173,6 +207,7 @@ const projects: Project[] = [
   },
   {
     id: "happy-land",
+    group: "Web",
     title: "Happy Land Gia Lai",
     category: "Interactive 3D Property Site",
     src: "/assets/backgrounds/happy-land.jpg",
@@ -189,6 +224,7 @@ const projects: Project[] = [
   },
   {
     id: "pdhconvert",
+    group: "Desktop",
     title: "PDHConvert",
     category: "Windows Desktop Utility",
     src: "/assets/backgrounds/pdhconvert.jpg",
@@ -204,6 +240,7 @@ const projects: Project[] = [
   },
   {
     id: "pdh-studio",
+    group: "Desktop",
     title: "PDH Studio",
     category: "Desktop Media & Automation Suite",
     src: "/assets/backgrounds/pdh-studio.jpg",
@@ -220,6 +257,7 @@ const projects: Project[] = [
   },
   {
     id: "studocu-downloader",
+    group: "Extensions",
     title: "Studocu + Scribd Helper",
     category: "Chrome Extension (MV3)",
     src: "/assets/backgrounds/studocu-downloader.jpg",
@@ -235,6 +273,7 @@ const projects: Project[] = [
   },
   {
     id: "module-shadowrocket-ios",
+    group: "Extensions",
     title: "Shadowrocket iOS Modules",
     category: "iOS Proxy Modules",
     src: "/assets/backgrounds/module-shadowrocket-ios.jpg",
@@ -250,6 +289,7 @@ const projects: Project[] = [
   },
   {
     id: "pdh-portfolio",
+    group: "Web",
     title: "PDH 3D Portfolio",
     category: "Interactive 3D Portfolio",
     src: "/assets/backgrounds/pdh-portfolio.jpg",

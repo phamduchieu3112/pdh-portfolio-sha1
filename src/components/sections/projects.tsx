@@ -1,187 +1,189 @@
 "use client";
-import React, { useState } from "react";
+
+import Image from "next/image";
+import { useEffect, useState } from "react";
+import { ArrowUpRight, Download, Github, X } from "lucide-react";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import projects, { type Project } from "@/data/projects";
+import { cn } from "@/lib/utils";
+import { Button } from "../ui/button";
 import {
   ResponsiveDialog,
+  ResponsiveDialogClose,
   ResponsiveDialogContent,
   ResponsiveDialogDescription,
   ResponsiveDialogTitle,
   ResponsiveDialogTrigger,
 } from "../ui/responsive-dialog";
-import { Button } from "../ui/button";
-import { FloatingDock } from "../ui/floating-dock";
-import { ScrollArea } from "../ui/scroll-area";
-import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
-import { motion } from "motion/react";
-
-import projects, { Project } from "@/data/projects";
-import { cn } from "@/lib/utils";
-import { SectionHeader } from "./section-header";
-
-import SectionWrapper from "../ui/section-wrapper";
 import ScrollingPreview from "../scrolling-preview";
 
-const ProjectsSection = () => {
+const filters = ["All", "Desktop", "Web", "Extensions"] as const;
+type Filter = (typeof filters)[number];
+
+export default function ProjectsSection() {
+  const [filter, setFilter] = useState<Filter>("All");
+  const visible = projects.filter((project) => filter === "All" || project.group === filter);
+  const featured = visible.filter((project) => project.highlight);
+  const others = visible.filter((project) => !project.highlight);
+
+  // Filtering changes the scroll position at which the keyboard moves to Contact.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => ScrollTrigger.refresh());
+    return () => cancelAnimationFrame(frame);
+  }, [filter]);
+
   return (
-    <SectionWrapper id="projects" className="max-w-7xl mx-auto md:min-h-[130vh] px-4">
-      <SectionHeader id="projects" title="Projects" />
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {projects.map((project) => (
-          <ProjectCard key={project.id} project={project} />
-        ))}
+    <section id="projects" aria-labelledby="projects-heading" className="relative isolate pb-24 pt-24 lg:pt-32">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-slate-100/85 dark:bg-background/80 [mask-image:linear-gradient(to_bottom,transparent,#000_5rem,#000_calc(100%-5rem),transparent)]" />
+      <div className="mx-auto max-w-7xl px-4 sm:px-8">
+        <div className="mb-7 flex flex-col gap-5 md:mb-10 md:flex-row md:items-end md:justify-between">
+          <h2 id="projects-heading" className="flex items-start gap-3 text-4xl font-bold tracking-tight md:text-6xl lg:text-7xl">
+            Projects
+            <span aria-hidden="true" className="mt-1 font-sans text-base font-medium tracking-normal text-muted-foreground md:text-xl">
+              ({visible.length})
+            </span>
+          </h2>
+          <div role="group" aria-label="Filter projects" className="flex w-fit max-w-full flex-wrap rounded-3xl border bg-background/90 p-1 backdrop-blur-md">
+            {filters.map((group) => (
+              <button
+                key={group}
+                type="button"
+                aria-pressed={filter === group}
+                onClick={() => setFilter(group)}
+                className={cn(
+                  "min-h-11 min-w-11 rounded-full px-2.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 sm:px-4",
+                  filter === group
+                    ? "bg-foreground text-background"
+                    : "text-muted-foreground hover:bg-secondary hover:text-foreground",
+                )}
+              >
+                {group}
+              </button>
+            ))}
+          </div>
+          <span role="status" className="sr-only">{visible.length} projects shown</span>
+        </div>
+
+        {featured.length > 0 && (
+          <div className={cn("mb-6 grid gap-5", featured.length >= 3 && "md:grid-cols-3", featured.length === 2 && "sm:grid-cols-2")}>
+            {featured.map((project) => <ProjectCard key={project.id} project={project} wide={featured.length === 1} />)}
+          </div>
+        )}
+        <div className="grid gap-3 md:grid-cols-2 md:gap-x-5 md:gap-y-4">
+          {others.map((project) => <ProjectCard key={project.id} project={project} />)}
+        </div>
       </div>
-    </SectionWrapper>
+    </section>
   );
-};
+}
 
-const ProjectsLinks = ({ live, github }: Pick<Project, "live" | "github">) => {
-  if (!live && !github) return null;
-
+function ProjectLogo({ project }: { project: Project }) {
   return (
-    <div className="flex shrink-0 items-center gap-2">
-      {github && (
-        <Button asChild variant="ghost" size="sm">
-          <Link href={github} target="_blank" rel="noopener">GitHub</Link>
-        </Button>
-      )}
-      {live && (
-        <Button asChild size="sm">
-          <Link href={live} target="_blank" rel="noopener" className="gap-2">
-            Visit
-            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </Button>
-      )}
-    </div>
-  );
-};
-
-const ProjectLogo = ({ project, compact = false }: { project: Project; compact?: boolean }) => {
-  return (
-    <div
+    <Image
+      src={project.logo}
+      alt=""
+      width={44}
+      height={44}
+      unoptimized
       className={cn(
-        "flex shrink-0 items-center justify-center shadow-xl ring-1 ring-white/25 backdrop-blur-md",
-        project.lightLogoSurface ? "bg-white/95" : "bg-slate-950/60 dark:bg-slate-950/70",
-        compact
-          ? "h-11 w-11 rounded-xl p-1 md:h-12 md:w-12"
-          : "h-16 w-16 rounded-2xl p-2 transition-transform duration-300 motion-safe:group-hover:scale-105 md:h-20 md:w-20 md:p-2.5",
+        "size-10 shrink-0 rounded-xl object-contain",
+        project.lightLogoSurface && "bg-white p-1",
       )}
-    >
-      {/* App marks are already sized for display and include local SVGs. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={project.logo}
-        alt={`${project.title} logo`}
-        className="h-full w-full object-contain"
-        loading={compact ? "eager" : "lazy"}
-      />
-    </div>
+    />
   );
-};
+}
 
-const ProjectCard = ({ project }: { project: Project }) => {
-  const [isHovered, setIsHovered] = useState(false);
+function ProjectCard({ project, wide }: { project: Project; wide?: boolean }) {
+  const { highlight, title, category, src } = project;
 
   return (
-    <div className="flex items-center justify-center">
-      <ResponsiveDialog>
-        <ResponsiveDialogTrigger aria-label={project.title} className="bg-transparent flex justify-center w-full">
-          <div
-            className="group relative h-auto min-h-52 w-full max-w-[400px] overflow-hidden rounded-lg ring-1 ring-white/5"
-            style={{ aspectRatio: "3/2" }}
-            onMouseEnter={() => setIsHovered(true)}
-            onMouseLeave={() => setIsHovered(false)}
-            onFocus={() => setIsHovered(true)}
-            onBlur={() => setIsHovered(false)}
-          >
-            <ScrollingPreview
-              src={project.src}
-              alt={project.title}
-              isHovered={isHovered}
-            />
-            <div className="pointer-events-none absolute inset-x-0 bottom-24 top-5 flex items-center justify-center">
+    <ResponsiveDialog>
+      <ResponsiveDialogTrigger
+        aria-label={title}
+        className={cn(
+          "group flex min-w-0 overflow-hidden rounded-2xl border border-foreground/10 bg-card text-left shadow-sm transition-colors hover:border-foreground/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 dark:bg-[#101622]",
+          highlight ? "flex-col" : "items-center gap-3 p-3 sm:gap-5 sm:pr-5",
+          wide && "sm:flex-row sm:items-center",
+        )}
+      >
+        <span className={cn(
+          "relative block shrink-0 overflow-hidden bg-secondary",
+          highlight ? "aspect-[9/5] w-full" : "grid h-16 w-20 place-items-center rounded-xl sm:h-20 sm:w-32",
+          wide && "sm:w-2/5",
+        )}>
+          <ScrollingPreview src={src} />
+          {!highlight && (
+            <span className="relative rounded-xl bg-slate-950/65 shadow-lg ring-1 ring-white/25 backdrop-blur-sm">
               <ProjectLogo project={project} />
-            </div>
-            <div className="absolute w-full h-24 bottom-0 left-0 bg-gradient-to-t from-background via-background/80 to-transparent pointer-events-none z-10">
-              <div className="flex flex-col h-full items-start justify-end p-4">
-                <div className="text-lg text-left [text-shadow:0_1px_4px_rgba(0,0,0,0.6)]">
-                  {project.title}
-                </div>
-                <div className="text-xs bg-primary text-primary-foreground rounded-lg w-fit px-2">
-                  {project.category}
-                </div>
-              </div>
-            </div>
-          </div>
-        </ResponsiveDialogTrigger>
-
-        <ResponsiveDialogContent className="md:max-w-4xl md:h-[85vh] md:!flex md:flex-col md:overflow-hidden md:p-0 md:gap-0">
-          {/* Sticky header */}
-          <div className="shrink-0 border-b border-border bg-background/80 backdrop-blur-sm px-4 py-5 md:px-8">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex min-w-0 items-center gap-3.5">
-                <ProjectLogo project={project} compact />
-                <div className="min-w-0">
-                  <ResponsiveDialogTitle className="font-display text-xl md:text-2xl font-bold text-foreground tracking-tight">
-                    {project.title}
-                  </ResponsiveDialogTitle>
-                  <span className="mt-2 inline-block text-[11px] uppercase tracking-widest text-muted-foreground border border-border rounded-full px-3 py-0.5">
-                    {project.category}
-                  </span>
-                </div>
-              </div>
-              <ProjectsLinks live={project.live} github={project.github} />
-            </div>
-          </div>
-
-          {/* Scrollable content */}
-          <ScrollArea className="flex-1" type="always" data-lenis-prevent>
-            <div className="px-4 py-8 md:px-8">
-              {/* Tech stack */}
-              <motion.div
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 0.1 }}
-                className="flex flex-col md:flex-row gap-6 md:gap-10 mb-10"
-              >
-                {project.skills.frontend?.length > 0 && (
-                  <div className="flex flex-col items-center md:items-start gap-2">
-                    <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground font-medium">
-                      Frontend
-                    </span>
-                    <FloatingDock items={project.skills.frontend} />
-                  </div>
-                )}
-                {project.skills.backend?.length > 0 && (
-                  <div className="flex flex-col items-center md:items-start gap-2">
-                    <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground font-medium">
-                      Backend
-                    </span>
-                    <FloatingDock items={project.skills.backend} />
-                  </div>
-                )}
-              </motion.div>
-
-              {/* Divider */}
-              <div className="h-px bg-gradient-to-r from-transparent via-border to-transparent mb-10" />
-
-              {/* Project content */}
-              <motion.div
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.2 }}
-              >
-                <ResponsiveDialogDescription className="text-base leading-relaxed">
-                  {project.description}
-                </ResponsiveDialogDescription>
-              </motion.div>
-            </div>
-          </ScrollArea>
-
-        </ResponsiveDialogContent>
-      </ResponsiveDialog>
-    </div>
+            </span>
+          )}
+        </span>
+        <span className={cn("flex min-w-0 flex-1 flex-col justify-start", highlight && "w-full p-5 md:p-4 lg:p-5 xl:p-6")}>
+          <span className="flex items-center gap-3 md:gap-2 lg:gap-3">
+            {highlight && <ProjectLogo project={project} />}
+            <span className="min-w-0 flex-1">
+              <span className={cn("block text-balance font-bold leading-tight", highlight ? "text-xl md:text-base lg:text-xl xl:text-2xl" : "text-base sm:text-lg")}>
+                {title}
+              </span>
+              {!highlight && <span className="mt-1 block text-sm text-muted-foreground">{category}</span>}
+            </span>
+            <ArrowUpRight aria-hidden="true" className="size-5 shrink-0 text-muted-foreground group-hover:text-foreground md:max-lg:hidden" />
+          </span>
+          {highlight && <span className="mt-4 block text-[15px] leading-relaxed text-muted-foreground">{highlight}</span>}
+        </span>
+      </ResponsiveDialogTrigger>
+      <ProjectDetails project={project} />
+    </ResponsiveDialog>
   );
-};
+}
 
-export default ProjectsSection;
+function ProjectDetails({ project }: { project: Project }) {
+  const { title, category, description, skills, github, live } = project;
+  const download = live.endsWith("/releases");
+  const technologies = Array.from(new Set([...skills.frontend, ...skills.backend]));
+
+  return (
+    <ResponsiveDialogContent className="md:block md:max-h-[85dvh] md:max-w-xl md:overflow-y-auto md:rounded-3xl md:p-8" data-lenis-prevent>
+      <div className="flex items-center gap-3 pb-5 pt-4 md:pr-6 md:pt-0">
+        <ProjectLogo project={project} />
+        <div className="min-w-0 flex-1">
+          <ResponsiveDialogTitle className="text-lg font-bold md:text-2xl">{title}</ResponsiveDialogTitle>
+          <p className="mt-1 text-sm text-muted-foreground">{category}</p>
+        </div>
+        <ResponsiveDialogClose aria-label="Close" className="grid size-11 shrink-0 place-items-center rounded-full bg-muted md:hidden">
+          <X aria-hidden="true" className="size-5" />
+        </ResponsiveDialogClose>
+      </div>
+      <ResponsiveDialogDescription className="border-t pt-5 text-base leading-relaxed text-foreground/85">
+        {description}
+      </ResponsiveDialogDescription>
+      <ul aria-label="Technologies" className="my-6 flex flex-wrap gap-2">
+        {technologies.map(({ title, icon }) => (
+          <li key={title} className="flex items-center gap-2 rounded-lg bg-secondary px-3 py-2 text-sm">
+            {icon && <span aria-hidden="true" className="flex">{icon}</span>}
+            {title}
+          </li>
+        ))}
+      </ul>
+      {(github || live) && (
+        <div className="flex flex-wrap gap-3 pb-2 md:pb-0">
+          {live && (
+            <Button asChild size="lg" className="gap-2 rounded-xl">
+              <a href={live} target="_blank" rel="noopener noreferrer">
+                {download ? "Releases" : "Visit site"}
+                {download ? <Download className="size-4" aria-hidden="true" /> : <ArrowUpRight className="size-4" aria-hidden="true" />}
+              </a>
+            </Button>
+          )}
+          {github && (
+            <Button asChild size="lg" variant="outline" className="gap-2 rounded-xl hover:bg-secondary">
+              <a href={github} target="_blank" rel="noopener noreferrer">
+                <Github className="size-4" aria-hidden="true" /> GitHub
+              </a>
+            </Button>
+          )}
+        </div>
+      )}
+    </ResponsiveDialogContent>
+  );
+}

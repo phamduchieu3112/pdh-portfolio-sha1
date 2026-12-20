@@ -106,15 +106,6 @@ body > canvas {
   pointer-events: none !important;
 }
 
-/* Project card scroll-preview: subtle zoom of the floating screenshot on hover.
-   (Tailwind's `group-hover:scale-*` isn't emitted in this config, so it's here.) */
-.sp-shot {
-  transition: transform 0.5s ease-out;
-}
-.group:hover .sp-shot {
-  transform: scale(1.02);
-}
-
 @layer utilities {
   .canvas-overlay-mode {
     pointer-events: none;
