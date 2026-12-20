@@ -17,11 +17,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 1,
     },
-    {
+    ...(posts.length ? [{
       url: `${config.site}/blogs`,
-      changeFrequency: "weekly",
+      changeFrequency: "weekly" as const,
       priority: 0.7,
-    },
+    }] : []),
     ...projects.map(p => ({ url: config.site + "/projects/" + p.id })),
     ...posts,
   ];

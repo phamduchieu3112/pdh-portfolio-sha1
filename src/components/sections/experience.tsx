@@ -5,7 +5,6 @@ import { EXPERIENCE } from "@/data/constants";
 import { usePreferences } from "../preferences";
 import { ActivityCard } from "../activity";
 import projects from "@/data/projects";
-import { Writing } from "../writing";
 
 export function About() {
   const { vi } = usePreferences();
@@ -42,7 +41,6 @@ export default function ExperienceSection() {
           </article>;
         })}
       </div>
-      <Writing/>
     </div>
   </section>;
 }

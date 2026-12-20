@@ -35,7 +35,6 @@ const config = {
   email: "phamduchieu.robotics@gmail.com",
   site: "https://www.phamduchieu.site",
   githubUsername: "phamduchieu3112",
-  githubRepo: "pdh-portfolio-sha1",
   social: {
     twitter: "https://x.com/pdhieuuu",
     linkedin: "https://www.linkedin.com/in/pdhieuuu/",

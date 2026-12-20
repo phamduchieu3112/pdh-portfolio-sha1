@@ -24,7 +24,6 @@ export default function Header() {
     ["/#projects", vi ? "Dự án" : "Projects"],
     ["/#skills", vi ? "Kỹ năng" : "Skills"],
     ["/#experience", vi ? "Kinh nghiệm" : "Experience"],
-    ["/blogs", vi ? "Bài viết" : "Writing"],
     ["/#contact", vi ? "Liên hệ" : "Contact"],
   ];
   useEffect(() => {
@@ -60,7 +59,7 @@ export default function Header() {
           <DialogContent onOpenAutoFocus={e => { if (window.matchMedia("(pointer: coarse)").matches) { e.preventDefault(); document.getElementById("nav-first")?.focus(); } }} data-lenis-prevent className="max-h-[90dvh] w-[calc(100%-2rem)] gap-4 overflow-y-auto rounded-2xl p-5 sm:rounded-2xl">
             <DialogTitle>{vi ? "Điều hướng" : "Navigation"}</DialogTitle>
             <DialogDescription className="sr-only">Ctrl K</DialogDescription>
-            <input aria-label={vi ? "Tìm kiếm" : "Search"} placeholder={vi ? "Tìm mục hoặc bài viết…" : "Find a section or article…"} value={query}
+            <input aria-label={vi ? "Tìm kiếm" : "Search"} placeholder={vi ? "Tìm mục hoặc dự án…" : "Find a section or project…"} value={query}
               onChange={e => setQuery(e.target.value)} className="w-full rounded-xl border bg-secondary/50 px-4 py-3"/>
             <nav className="grid grid-cols-2 gap-1">
               {results.map(([href,label]) => <DialogClose asChild key={href}>

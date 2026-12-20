@@ -1,11 +1,10 @@
 import { config } from "@/data/config";
 import { getBlogPosts } from "@/lib/mdx";
-import { Writing } from "@/components/writing";
+import { redirect } from "next/navigation";
 import BlogListClient from "./blog-list-client";
 
 export const metadata = {
   title: `Blog | ${config.author}`,
-  description: "Engineering notes on native software, input methods, tutoring and video editing.",
 };
 
 export default function BlogPage() {
@@ -22,6 +21,6 @@ export default function BlogPage() {
       wordCount: post.content.trim().split(/\s+/).length,
     }));
 
-  if (!posts.length) return <main className="wrap min-h-[90vh] pb-24 pt-36"><Writing standalone/></main>;
+  if (!posts.length) redirect("/#projects");
   return <BlogListClient posts={posts} />;
 }

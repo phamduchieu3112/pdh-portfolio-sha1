@@ -4,7 +4,6 @@ import "./globals.css";
 import { config } from "@/data/config";
 
 import SiteFrame from "@/components/site-frame";
-import GitHubStars from "@/components/header/github-stars";
 import { Providers } from "@/components/providers";
 import { GoogleAnalytics } from "@next/third-parties/google";
 
@@ -86,7 +85,7 @@ export default function RootLayout({
       </head>
       <body>
         <Providers>
-          <SiteFrame githubStars={<GitHubStars className="mr-4" />}>
+          <SiteFrame>
             {children}
           </SiteFrame>
         </Providers>
